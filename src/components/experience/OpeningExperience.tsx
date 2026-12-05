@@ -1,0 +1,352 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import Image from "next/image";
+import Link from "next/link";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { ChevronUp, ChevronDown } from "lucide-react";
+import { IMAGE_MANIFEST } from "@/data/image-manifest";
+import { REALMS } from "@/data/realms";
+import { PROFILE } from "@/data/profile";
+import { getOverlayGradient, getResponsiveImageStyle } from "@/lib/realm-styles";
+import { ThorgalHeader } from "@/components/layout/ThorgalHeader";
+import { AnchorNav } from "@/components/navigation/AnchorNav";
+import { ScrollToExplore } from "@/components/animations/ScrollToExplore";
+import { ThorgalBadge } from "@/components/ui/ThorgalBadge";
+import { ThorgalButton } from "@/components/ui/ThorgalButton";
+
+const AtmosphericParticles = dynamic(
+  () =>
+    import("@/components/three/AtmosphericParticles").then(
+      (mod) => mod.AtmosphericParticles
+    ),
+  { ssr: false }
+);
+
+interface DoorSlide {
+  index: number;
+  badge: string;
+  title: string;
+  subtitle: string;
+  ctaLabel: string;
+  href?: string;
+  manifestKey: keyof typeof IMAGE_MANIFEST;
+  accentColor: string;
+}
+
+const DOOR_SLIDES: DoorSlide[] = [
+  {
+    index: 0,
+    badge: `Threshold 00 · ${PROFILE.name}`,
+    title: PROFILE.brand,
+    subtitle: `${PROFILE.mantra} — ${PROFILE.tagline}`,
+    ctaLabel: PROFILE.cta,
+    manifestKey: "opening",
+    accentColor: "#C99D5A",
+  },
+  ...REALMS.map((realm, idx) => ({
+    index: idx + 1,
+    badge: `Realm ${realm.number} · ${realm.domain}`,
+    title: realm.title,
+    subtitle: realm.summary,
+    ctaLabel: `Discover ${realm.title}`,
+    href: realm.href,
+    manifestKey: realm.manifestKey,
+    accentColor: realm.accentColor,
+  })),
+];
+
+export function OpeningExperience() {
+  const prefersReduced = useReducedMotion();
+  const [activeDoor, setActiveDoor] = useState(0);
+  const [direction, setDirection] = useState<1 | -1>(1);
+  const [pointerOffset, setPointerOffset] = useState({ x: 0, y: 0 });
+  const isLockedRef = useRef(false);
+  const touchStartYRef = useRef(0);
+
+  const totalDoors = DOOR_SLIDES.length;
+  const currentSlide = DOOR_SLIDES[activeDoor];
+  const currentAsset = IMAGE_MANIFEST[currentSlide.manifestKey];
+
+  const goToDoor = useCallback(
+    (nextIndex: number) => {
+      if (isLockedRef.current) return;
+      const wrapped =
+        nextIndex >= totalDoors ? 0 : nextIndex < 0 ? totalDoors - 1 : nextIndex;
+      if (wrapped === activeDoor) return;
+
+      setDirection(nextIndex > activeDoor ? 1 : -1);
+      isLockedRef.current = true;
+      setActiveDoor(wrapped);
+      window.setTimeout(() => {
+        isLockedRef.current = false;
+      }, 850);
+    },
+    [activeDoor, totalDoors]
+  );
+
+  // Wheel, touch, and keyboard scroll-to-change-door listeners matching thorgal.com's HomeRenderer
+  useEffect(() => {
+    const onWheel = (e: WheelEvent) => {
+      // Do not intercept scroll if menu overlay is open
+      if (document.body.style.overflow === "hidden") return;
+      if (Math.abs(e.deltaY) < 24) return;
+      goToDoor(e.deltaY > 0 ? activeDoor + 1 : activeDoor - 1);
+    };
+
+    const onTouchStart = (e: TouchEvent) => {
+      touchStartYRef.current = e.touches[0].clientY;
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (document.body.style.overflow === "hidden") return;
+      const deltaY = touchStartYRef.current - e.touches[0].clientY;
+      if (Math.abs(deltaY) < 42) return;
+      goToDoor(deltaY > 0 ? activeDoor + 1 : activeDoor - 1);
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (document.body.style.overflow === "hidden") return;
+      if (e.key === "ArrowDown" || e.key === "PageDown") {
+        e.preventDefault();
+        goToDoor(activeDoor + 1);
+      } else if (e.key === "ArrowUp" || e.key === "PageUp") {
+        e.preventDefault();
+        goToDoor(activeDoor - 1);
+      }
+    };
+
+    window.addEventListener("wheel", onWheel, { passive: true });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: true });
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [activeDoor, goToDoor]);
+
+  // Subtle camera mouse-parallax (matching thorgal.com hoverInfluence)
+  useEffect(() => {
+    if (prefersReduced) return;
+    if (!window.matchMedia("(pointer: fine)").matches) return;
+
+    const onPointerMove = (e: PointerEvent) => {
+      const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+      const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+      setPointerOffset({ x: nx * -10, y: ny * -8 });
+    };
+
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    return () => window.removeEventListener("pointermove", onPointerMove);
+  }, [prefersReduced]);
+
+  const titleWords = currentSlide.title.split(" ");
+  const stackTwoWords =
+    titleWords.length === 2 && currentSlide.title.length > 16;
+
+  return (
+    <div className="relative h-svh w-full overflow-hidden bg-[#0C1014] text-[#EFEEED]">
+      <ThorgalHeader />
+
+      {/* Organic Cross-Dissolve Environmental Backdrop + Camera Sway */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#0C1014]"
+      >
+        <AnimatePresence mode="sync">
+          <motion.div
+            key={currentAsset.id}
+            initial={
+              prefersReduced
+                ? { opacity: 1 }
+                : { opacity: 0, scale: 1.08 }
+            }
+            animate={{
+              opacity: 1,
+              scale: 1.03,
+              x: pointerOffset.x,
+              y: pointerOffset.y,
+            }}
+            exit={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.99 }}
+            transition={{
+              opacity: { duration: 0.85, ease: [0.22, 1, 0.36, 1] },
+              scale: { duration: 1.15, ease: [0.22, 1, 0.36, 1] },
+              x: { type: "spring", stiffness: 55, damping: 22 },
+              y: { type: "spring", stiffness: 55, damping: 22 },
+            }}
+            className="absolute inset-[-18px]"
+          >
+            <Image
+              src={currentAsset.src}
+              alt={currentAsset.alt}
+              fill
+              priority
+              quality={90}
+              sizes="100vw"
+              style={getResponsiveImageStyle(currentAsset)}
+              className="realm-bg-image object-cover"
+            />
+          </motion.div>
+        </AnimatePresence>
+
+        {/* Per-realm calibrated readability scrim + soft vignette */}
+        <div
+          className={`absolute inset-0 transition-opacity duration-700 ${getOverlayGradient(
+            currentAsset.overlayStrength
+          )}`}
+        />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(12,16,20,0.18)_0%,rgba(12,16,20,0.62)_100%)]" />
+      </div>
+
+      <AtmosphericParticles color={currentSlide.accentColor} />
+
+      {/* Left-Side Numbered AnchorNav (00..06) */}
+      <AnchorNav activeIndex={activeDoor} onSelectDoor={goToDoor} />
+
+      {/* Centered Full-Screen Door Stage with Directional Scroll Slide */}
+      <main
+        id="main"
+        className="relative z-20 flex h-svh w-full flex-col items-center justify-center overflow-hidden px-6 text-center"
+      >
+        <AnimatePresence mode="wait" custom={direction}>
+          <motion.div
+            key={currentSlide.index}
+            custom={direction}
+            initial={
+              prefersReduced
+                ? { opacity: 1 }
+                : { opacity: 0, y: direction > 0 ? 72 : -72, scale: 0.98 }
+            }
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={
+              prefersReduced
+                ? { opacity: 0 }
+                : { opacity: 0, y: direction > 0 ? -72 : 72, scale: 1.02 }
+            }
+            transition={{ duration: 0.52, ease: [0.22, 1, 0.36, 1] }}
+            className="flex max-w-4xl flex-col items-center gap-y-7 sm:gap-y-9"
+          >
+            <ThorgalBadge>{currentSlide.badge}</ThorgalBadge>
+
+            <h1
+              aria-label={currentSlide.title}
+              className={`flex justify-center gap-x-[0.32em] gap-y-1 font-display text-[calc(26px+3.8vw)] leading-[1.05] font-bold tracking-[-0.03em] text-[#efeeed] uppercase ${
+                stackTwoWords ? "flex-col items-center" : "flex-wrap items-center"
+              }`}
+            >
+              {(() => {
+                let charOffset = 0;
+                return titleWords.map((word, wIdx) => {
+                  const chars = Array.from(word);
+                  const wordStart = charOffset;
+                  charOffset += chars.length + 1;
+                  return (
+                    <span
+                      key={`${word}-${wIdx}`}
+                      className="inline-flex whitespace-nowrap"
+                    >
+                      {chars.map((char, cIdx) =>
+                        prefersReduced ? (
+                          <span key={cIdx}>{char}</span>
+                        ) : (
+                          <span
+                            key={cIdx}
+                            className="inline-block overflow-y-clip align-bottom"
+                          >
+                            <motion.span
+                              initial={{ y: "105%" }}
+                              animate={{ y: "0%" }}
+                              transition={{
+                                duration: 0.42,
+                                ease: [0.22, 1, 0.36, 1],
+                                delay: (wordStart + cIdx) * 0.015,
+                              }}
+                              className="inline-block"
+                            >
+                              {char}
+                            </motion.span>
+                          </span>
+                        )
+                      )}
+                    </span>
+                  );
+                });
+              })()}
+            </h1>
+
+            <p className="max-w-xl text-sm leading-relaxed tracking-wide text-[#efeeed]/85 sm:text-base">
+              {currentSlide.subtitle}
+            </p>
+
+            <div className="pt-2">
+              {currentSlide.href ? (
+                <ThorgalButton href={currentSlide.href} delay={0.12}>
+                  {currentSlide.ctaLabel}
+                </ThorgalButton>
+              ) : (
+                <ThorgalButton onClick={() => goToDoor(1)} delay={0.12}>
+                  {currentSlide.ctaLabel}
+                </ThorgalButton>
+              )}
+            </div>
+          </motion.div>
+        </AnimatePresence>
+      </main>
+
+      {/* Mobile Door Step Controls */}
+      <div className="fixed right-5 bottom-5 z-30 flex items-center gap-2 lg:hidden">
+        <button
+          type="button"
+          onClick={() => goToDoor(activeDoor - 1)}
+          aria-label="Previous door"
+          className="inline-flex size-10 items-center justify-center rounded-sm border border-[#efeeed]/30 bg-black/60 text-[#efeeed]"
+        >
+          <ChevronUp className="h-4 w-4" />
+        </button>
+        <span className="font-mono text-xs text-[#efeeed]/85 tabular-nums">
+          {String(activeDoor).padStart(2, "0")}/{String(totalDoors - 1).padStart(2, "0")}
+        </span>
+        <button
+          type="button"
+          onClick={() => goToDoor(activeDoor + 1)}
+          aria-label="Next door"
+          className="inline-flex size-10 items-center justify-center rounded-sm border border-[#efeeed]/30 bg-black/60 text-[#efeeed]"
+        >
+          <ChevronDown className="h-4 w-4" />
+        </button>
+      </div>
+
+      {/* Bottom-center ScrollToExplore matching thorgal.com */}
+      <div className="fixed bottom-0 left-1/2 z-20 -translate-x-1/2">
+        <ScrollToExplore
+          label={
+            activeDoor === totalDoors - 1
+              ? "Scroll to return"
+              : "Scroll to explore"
+          }
+          onClick={() => goToDoor(activeDoor + 1)}
+        />
+      </div>
+
+      {/* Crawlable semantic directory links for search engines */}
+      <nav aria-label="Six Realms directory" className="sr-only">
+        {REALMS.map((realm) => (
+          <Link key={realm.id} href={realm.href}>
+            {realm.number} — {realm.title}: {realm.domain}
+          </Link>
+        ))}
+        <a href={PROFILE.github} rel="me noopener noreferrer">
+          Mohammed Reyaan GitHub
+        </a>
+        <a href={PROFILE.linkedin} rel="me noopener noreferrer">
+          Mohammed Reyaan LinkedIn
+        </a>
+      </nav>
+    </div>
+  );
+}

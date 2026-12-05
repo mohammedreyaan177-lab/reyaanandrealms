@@ -1,0 +1,31 @@
+:root {
+  /* Reference-derived warm dark & parchment theme tokens */
+  --color-theme-black: #000000;
+  --color-theme-dark: #22201d;
+  --color-theme-dark-grey: #474747;
+  --color-theme-grey: #e5e5e5;
+  --color-theme-white: #efeeed;
+
+  /* REYAAN Six Realms atmospheric palette */
+  --bg-charcoal: #0c1014;
+  --bg-slate: #1b242c;
+  --accent-nordic-blue: #3b5a6e;
+  --accent-stone: #8d99a0;
+  --accent-forest: #264642;
+  --text-silver: #efeeed;
+  --text-muted: #9aa7b0;
+  --accent-gold: #c99d5a;
+  --border-subtle: rgba(239, 238, 237, 0.14);
+
+  /* Reference 24-column responsive container system */
+  --column-width: calc(min(1440px, 100dvw) / 24);
+  --custom-container: [full-start] minmax(calc(50% - 720px), 1fr) [main-start] repeat(24, [col-start] 1fr) [main-end] minmax(calc(50% - 720px), 1fr) [full-end];
+
+  /* Measured reference timing & easing curves */
+  --ease-pswp: cubic-bezier(0.4, 0, 0.22, 1);
+  --ease-veil: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-anchor-reveal: 300ms;
+  --duration-text-reveal: 400ms;
+  --duration-menu-base: 700ms;
+  --stagger-char: 35ms;
+}

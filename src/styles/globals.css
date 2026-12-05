@@ -1,0 +1,94 @@
+@import "tailwindcss";
+@import "./design-tokens.css";
+
+@layer base {
+  html {
+    background-color: var(--bg-charcoal);
+    color: var(--text-silver);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg-charcoal);
+    color: var(--text-silver);
+    font-family: var(--font-sans), system-ui, sans-serif;
+    font-variant-numeric: lining-nums tabular-nums;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display), Georgia, serif;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .font-editorial {
+    font-family: var(--font-editorial), Georgia, serif;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .font-nordic {
+    font-family: var(--font-nordic), var(--font-display), Georgia, serif;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .font-mono {
+    font-family: var(--font-mono), monospace;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-gold);
+    outline-offset: 3px;
+  }
+}
+
+/* Responsive object-position driven by image-manifest.ts */
+.realm-bg-image {
+  object-position: var(--obj-pos-mobile, center center);
+}
+
+@media (min-width: 768px) {
+  .realm-bg-image {
+    object-position: var(--obj-pos-tablet, center center);
+  }
+}
+
+@media (min-width: 1024px) {
+  .realm-bg-image {
+    object-position: var(--obj-pos-desktop, center center);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Audio visualizer bars matching thorgal.com WebGLAudio.astro */
+.audio-bar {
+  display: block;
+  width: 2px;
+  height: 6px;
+  background-color: currentColor;
+  border-radius: 1px;
+  opacity: 0.65;
+  transition: height 0.2s ease, opacity 0.2s ease;
+}
+
+.audio-bar.is-playing {
+  opacity: 1;
+  animation: pulse-active 0.9s ease-in-out infinite;
+}
+
+@keyframes pulse-active {
+  0%, 100% {
+    height: 6px;
+  }
+  50% {
+    height: 16px;
+  }
+}

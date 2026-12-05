@@ -1,0 +1,4 @@
+Contact: mailto:mohammedreyaan177@gmail.com
+Preferred-Languages: en
+Canonical: https://reyaan.me/.well-known/security.txt
+Expires: 2028-12-31T23:59:59.000Z
