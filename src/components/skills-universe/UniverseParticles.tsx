@@ -108,9 +108,10 @@ export function UniverseParticles({
       map: glowTexture,
       vertexColors: true,
       transparent: true,
-      opacity: 0.65,
+      opacity: 0.72,
       sizeAttenuation: true,
       depthWrite: false,
+      fog: false,
       blending: THREE.AdditiveBlending,
     });
 
@@ -143,7 +144,8 @@ export function UniverseParticles({
     const pMat = new THREE.MeshBasicMaterial({
       color: UNIVERSE_PALETTE.champagne,
       transparent: true,
-      opacity: 0.9,
+      opacity: 0.92,
+      fog: false,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
@@ -174,11 +176,14 @@ export function UniverseParticles({
     const dt = Math.min(delta, 0.05);
     const t = state.clock.elapsedTime;
     const connReveal = animProgressRef.current.connections;
+    const distScale = THREE.MathUtils.clamp(state.camera.position.length() / 25.5, 1, 2);
 
     if (dustRef.current) {
       if (!reducedMotion) {
         dustRef.current.rotation.y += dt * 0.012;
       }
+
+      dustMat.size = (quality === "high" ? 0.125 : 0.14) * distScale;
 
       // Subtle cursor proximity wave on dust particles
       TEMP_POINTER.set(state.pointer.x * 11.5, state.pointer.y * 5.8, 0);
@@ -276,7 +281,8 @@ export function UniverseParticles({
         const s =
           connReveal *
           envelope *
-          (activeCluster ? 1.45 : dimmed ? 0.28 : 0.92);
+          (0.8 + (distScale - 1) * 0.65) *
+          (activeCluster ? 1.45 : dimmed ? 0.28 : 0.95);
 
         DUMMY_OBJ.position.copy(TEMP_POS);
         DUMMY_OBJ.scale.setScalar(Math.max(0.0001, s));

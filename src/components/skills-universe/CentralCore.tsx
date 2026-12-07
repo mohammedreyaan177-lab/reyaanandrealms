@@ -156,6 +156,7 @@ export function CentralCore({
           transparent
           opacity={0.28}
           depthWrite={false}
+          fog={false}
           blending={THREE.AdditiveBlending}
         />
       </sprite>

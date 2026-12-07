@@ -299,6 +299,7 @@ export function OrbitalCluster({
             transparent
             opacity={0.18}
             depthWrite={false}
+            fog={false}
             blending={THREE.AdditiveBlending}
           />
         </sprite>

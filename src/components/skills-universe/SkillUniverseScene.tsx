@@ -77,6 +77,7 @@ export function SkillUniverseScene({
   onResetUniverse,
 }: SkillUniverseSceneProps) {
   const universeRootRef = useRef<THREE.Group>(null);
+  const fogRef = useRef<THREE.Fog>(null);
   const nodeMapRef = useRef<NodeObjectMap>(new Map());
   const isUserOrbitingRef = useRef(false);
   const hasPlayedEntranceRef = useRef(false);
@@ -235,6 +236,12 @@ export function SkillUniverseScene({
     const root = universeRootRef.current;
     if (!root) return;
 
+    if (fogRef.current) {
+      const camDist = camera.position.length();
+      fogRef.current.near = Math.max(28, camDist + 4);
+      fogRef.current.far = Math.max(66, camDist + 38);
+    }
+
     if (!reducedMotion && !isUserOrbitingRef.current) {
       const parallaxAmp = activeCategory === "all" ? 1 : 0.42;
       const targetRotY = state.pointer.x * 0.085 * parallaxAmp;
@@ -370,11 +377,12 @@ export function SkillUniverseScene({
     for (let pass = 0; pass < 5; pass++) {
       for (let i = 0; i < projectedBuffer.length; i++) {
         const a = projectedBuffer[i];
-        if (!a.isVisible || a.id === "core::REYAAN") continue;
+        if (!a.isVisible) continue;
 
         for (let j = i + 1; j < projectedBuffer.length; j++) {
           const b = projectedBuffer[j];
-          if (!b.isVisible || b.id === "core::REYAAN") continue;
+          if (!b.isVisible) continue;
+          if (a.id === "core::REYAAN" && b.id === "core::REYAAN") continue;
 
           const minW = (a.w + b.w) * 0.5 + (isNarrow ? 6 : 10);
           const minH = (a.h + b.h) * 0.5 + (isNarrow ? 4 : 6);
@@ -387,8 +395,15 @@ export function SkillUniverseScene({
           if (absDx < minW && absDy < minH) {
             const overlapY = minH - absDy;
             const overlapX = minW - absDx;
-            const wA = a.isClusterLabel && !b.isClusterLabel ? 0.25 : 0.5;
-            const wB = 1 - wA;
+            let wA = a.isClusterLabel && !b.isClusterLabel ? 0.25 : 0.5;
+            let wB = 1 - wA;
+            if (a.id === "core::REYAAN") {
+              wA = 0;
+              wB = 1;
+            } else if (b.id === "core::REYAAN") {
+              wA = 1;
+              wB = 0;
+            }
 
             if (overlapY <= overlapX * 0.65) {
               const signY = dy >= 0 ? 1 : -1;
@@ -405,17 +420,19 @@ export function SkillUniverseScene({
           }
         }
 
-        const halfLabelW = a.w * 0.5 + 8;
-        a.sx = THREE.MathUtils.clamp(
-          a.sx,
-          halfLabelW,
-          Math.max(halfLabelW, size.width - halfLabelW)
-        );
-        a.sy = THREE.MathUtils.clamp(
-          a.sy,
-          topSafeY + a.h,
-          Math.max(topSafeY + a.h, botSafeY)
-        );
+        if (a.id !== "core::REYAAN") {
+          const halfLabelW = a.w * 0.5 + 8;
+          a.sx = THREE.MathUtils.clamp(
+            a.sx,
+            halfLabelW,
+            Math.max(halfLabelW, size.width - halfLabelW)
+          );
+          a.sy = THREE.MathUtils.clamp(
+            a.sy,
+            topSafeY + a.h,
+            Math.max(topSafeY + a.h, botSafeY)
+          );
+        }
       }
     }
 
@@ -457,7 +474,7 @@ export function SkillUniverseScene({
   return (
     <>
       <color attach="background" args={[UNIVERSE_PALETTE.background]} />
-      <fog attach="fog" args={[UNIVERSE_PALETTE.background, 28, 66]} />
+      <fog ref={fogRef} attach="fog" args={[UNIVERSE_PALETTE.background, 28, 66]} />
 
       {/* Local Procedural Studio Reflections (zero external HDRI requests) */}
       <Environment resolution={quality === "high" ? 256 : 128} frames={1}>

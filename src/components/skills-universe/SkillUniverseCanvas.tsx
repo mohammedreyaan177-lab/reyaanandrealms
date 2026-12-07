@@ -149,13 +149,6 @@ export function SkillUniverseCanvas({
       setReducedMotion(e.matches);
     motionMq.addEventListener("change", onMotionChange);
 
-    // Default to Eco on low-core mobile devices while keeping manual override available
-    const cores = navigator.hardwareConcurrency ?? 8;
-    const isNarrow = window.innerWidth < 640;
-    if (cores <= 4 && isNarrow) {
-      setQuality("eco");
-    }
-
     try {
       const probe = document.createElement("canvas");
       const gl =

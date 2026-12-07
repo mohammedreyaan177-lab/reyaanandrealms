@@ -219,6 +219,7 @@ export function TechSatellite({
           transparent
           opacity={0.14}
           depthWrite={false}
+          fog={false}
           blending={THREE.AdditiveBlending}
         />
       </sprite>
