@@ -62,13 +62,13 @@ export function PortalLoader() {
     }
 
     setExitStage("covering");
-    // Once black ink brush covers loader completely, unveil opening realm
+    // Once black ink brush covers loader completely, unveil opening realm cleanly
     window.setTimeout(() => {
       setExitStage("unveiling");
       window.setTimeout(() => {
         setVisible(false);
-      }, 620);
-    }, 460);
+      }, 460);
+    }, 420);
   };
 
   if (!visible) return null;

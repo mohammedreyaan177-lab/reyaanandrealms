@@ -8,15 +8,18 @@ import { useRouter } from "next/navigation";
 import {
   motion,
   AnimatePresence,
-  useMotionValue,
   useReducedMotion,
-  useSpring,
 } from "framer-motion";
 import { ChevronUp, ChevronDown } from "lucide-react";
 import { IMAGE_MANIFEST } from "@/data/image-manifest";
 import { REALMS } from "@/data/realms";
 import { PROFILE } from "@/data/profile";
 import { getOverlayGradient, getResponsiveImageStyle } from "@/lib/realm-styles";
+import {
+  DOOR_TRANSITION_CONFIG,
+  createDoorWheelState,
+  evaluateDoorWheel,
+} from "@/lib/door-scroll";
 import { ThorgalHeader } from "@/components/layout/ThorgalHeader";
 import { AnchorNav } from "@/components/navigation/AnchorNav";
 import { ScrollToExplore } from "@/components/animations/ScrollToExplore";
@@ -68,20 +71,13 @@ export function OpeningExperience() {
   const router = useRouter();
   const prefersReduced = useReducedMotion();
   const [activeDoor, setActiveDoor] = useState(0);
+  const [fadingPrevDoor, setFadingPrevDoor] = useState<number | null>(null);
   const [direction, setDirection] = useState<1 | -1>(1);
-  const rawPointerX = useMotionValue(0);
-  const rawPointerY = useMotionValue(0);
-  const pointerX = useSpring(rawPointerX, { stiffness: 68, damping: 24, mass: 0.6 });
-  const pointerY = useSpring(rawPointerY, { stiffness: 68, damping: 24, mass: 0.6 });
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const isLockedRef = useRef(false);
   const lockTimerRef = useRef<number | null>(null);
-  const wheelAccumRef = useRef(0);
-  const wheelInTailRef = useRef(false);
-  const wheelTriggeredAtRef = useRef(0);
-  const wheelTriggeredDirRef = useRef<1 | -1>(1);
-  const wheelLastTimeRef = useRef(0);
-  const wheelPrevAbsRef = useRef(0);
-  const wheelMinAbsRef = useRef(0);
+  const prevClearTimerRef = useRef<number | null>(null);
+  const wheelStateRef = useRef(createDoorWheelState());
   const touchStartYRef = useRef(0);
   const touchConsumedRef = useRef(false);
   const activeDoorRef = useRef(0);
@@ -103,12 +99,21 @@ export function OpeningExperience() {
   }, [activeDoor]);
 
   const goToDoor = useCallback(
-    (nextIndex: number) => {
-      if (isLockedRef.current) return;
+    (nextIndex: number, bypassLock = false) => {
+      if (isLockedRef.current && !bypassLock) return;
       const current = activeDoorRef.current;
       const wrapped =
         nextIndex >= totalDoors ? 0 : nextIndex < 0 ? totalDoors - 1 : nextIndex;
       if (wrapped === current) return;
+
+      setFadingPrevDoor(current);
+      if (prevClearTimerRef.current !== null) {
+        window.clearTimeout(prevClearTimerRef.current);
+      }
+      prevClearTimerRef.current = window.setTimeout(() => {
+        setFadingPrevDoor(null);
+        prevClearTimerRef.current = null;
+      }, DOOR_TRANSITION_CONFIG.backdropFadeDurationMs + 30);
 
       setDirection(nextIndex > current ? 1 : -1);
       isLockedRef.current = true;
@@ -121,7 +126,7 @@ export function OpeningExperience() {
       lockTimerRef.current = window.setTimeout(() => {
         isLockedRef.current = false;
         lockTimerRef.current = null;
-      }, 600);
+      }, DOOR_TRANSITION_CONFIG.lockDurationMs);
     },
     [totalDoors]
   );
@@ -131,78 +136,25 @@ export function OpeningExperience() {
       if (lockTimerRef.current !== null) {
         window.clearTimeout(lockTimerRef.current);
       }
+      if (prevClearTimerRef.current !== null) {
+        window.clearTimeout(prevClearTimerRef.current);
+      }
     };
   }, []);
 
-  // Balanced one-scroll / one-motion = one-door controller:
-  // ignores tiny accidental twitches (<4px / <26px total), triggers cleanly on natural two-finger travel,
-  // and absorbs single-flick inertia without requiring rough scrolling.
+  // Unified bidirectional scroll configuration shared across all 00 <-> 06 transitions
   useEffect(() => {
     const onWheel = (e: WheelEvent) => {
       if (document.body.style.overflow === "hidden") return;
-
-      const absY = Math.abs(e.deltaY);
-      if (absY < 4) return;
-
-      const now = performance.now();
-      const dir: 1 | -1 = e.deltaY >= 0 ? 1 : -1;
-
-      if (isLockedRef.current) {
-        if (wheelInTailRef.current) {
-          wheelPrevAbsRef.current = absY;
-          wheelMinAbsRef.current = Math.min(wheelMinAbsRef.current, absY);
-          wheelLastTimeRef.current = now;
-        }
-        return;
-      }
-
-      if (wheelInTailRef.current) {
-        const sinceTrigger = now - wheelTriggeredAtRef.current;
-        const sinceLast = now - wheelLastTimeRef.current;
-        const isSameDir = dir === wheelTriggeredDirRef.current;
-        const isNewPush =
-          absY >= 10 &&
-          absY > wheelPrevAbsRef.current + 2 &&
-          absY > wheelMinAbsRef.current * 1.45;
-
-        const stillDecayingTail =
-          sinceTrigger < 920 &&
-          sinceLast < 90 &&
-          isSameDir &&
-          !isNewPush &&
-          absY <= wheelPrevAbsRef.current + 5;
-
-        if (stillDecayingTail) {
-          wheelPrevAbsRef.current = absY;
-          wheelMinAbsRef.current = Math.min(wheelMinAbsRef.current, absY);
-          wheelLastTimeRef.current = now;
-          return;
-        }
-
-        wheelInTailRef.current = false;
-        wheelAccumRef.current = 0;
-      }
-
-      if (
-        (wheelAccumRef.current !== 0 &&
-          Math.sign(e.deltaY) !== Math.sign(wheelAccumRef.current)) ||
-        now - wheelLastTimeRef.current > 160
-      ) {
-        wheelAccumRef.current = 0;
-      }
-
-      wheelAccumRef.current += e.deltaY;
-      wheelLastTimeRef.current = now;
-
-      if (absY >= 22 || Math.abs(wheelAccumRef.current) >= 26) {
-        const stepDir: 1 | -1 = wheelAccumRef.current >= 0 ? 1 : -1;
-        wheelAccumRef.current = 0;
-        wheelInTailRef.current = true;
-        wheelTriggeredAtRef.current = now;
-        wheelTriggeredDirRef.current = stepDir;
-        wheelPrevAbsRef.current = absY;
-        wheelMinAbsRef.current = absY;
-        goToDoor(activeDoorRef.current + stepDir);
+      const wasLocked = isLockedRef.current;
+      const step = evaluateDoorWheel(
+        wheelStateRef.current,
+        e.deltaY,
+        performance.now(),
+        wasLocked
+      );
+      if (step !== 0) {
+        goToDoor(activeDoorRef.current + step, wasLocked);
       }
     };
 
@@ -215,7 +167,7 @@ export function OpeningExperience() {
       if (document.body.style.overflow === "hidden") return;
       if (touchConsumedRef.current || isLockedRef.current) return;
       const deltaY = touchStartYRef.current - e.touches[0].clientY;
-      if (Math.abs(deltaY) < 28) return;
+      if (Math.abs(deltaY) < DOOR_TRANSITION_CONFIG.touch.swipeThresholdPx) return;
       touchConsumedRef.current = true;
       goToDoor(deltaY > 0 ? activeDoorRef.current + 1 : activeDoorRef.current - 1);
     };
@@ -253,26 +205,6 @@ export function OpeningExperience() {
     };
   }, [goToDoor]);
 
-  // Subtle camera mouse-parallax driven off-thread via MotionValue + spring (0 React re-renders)
-  useEffect(() => {
-    if (prefersReduced) {
-      rawPointerX.set(0);
-      rawPointerY.set(0);
-      return;
-    }
-    if (!window.matchMedia("(pointer: fine)").matches) return;
-
-    const onPointerMove = (e: PointerEvent) => {
-      const nx = (e.clientX / window.innerWidth - 0.5) * 2;
-      const ny = (e.clientY / window.innerHeight - 0.5) * 2;
-      rawPointerX.set(nx * -10);
-      rawPointerY.set(ny * -8);
-    };
-
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
-    return () => window.removeEventListener("pointermove", onPointerMove);
-  }, [prefersReduced, rawPointerX, rawPointerY]);
-
   const titleWords = currentSlide.title.split(" ");
   const stackTwoWords =
     titleWords.length === 2 && currentSlide.title.length > 16;
@@ -281,59 +213,61 @@ export function OpeningExperience() {
     <div className="relative h-svh w-full overflow-hidden bg-[#0C1014] text-[#EFEEED]">
       <ThorgalHeader />
 
-      {/* Organic Cross-Dissolve Environmental Backdrop + Camera Sway */}
+      {/* Persistent Stacked Environmental Backdrops (preloaded, never unmounted on door change) */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#0C1014]"
       >
-        <AnimatePresence mode="sync">
-          <motion.div
-            key={currentAsset.id}
-            initial={
-              prefersReduced
-                ? { opacity: 1 }
-                : { opacity: 0, scale: 1.06 }
-            }
-            animate={{
-              opacity: 1,
-              scale: 1.02,
-            }}
-            exit={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.99 }}
-            transition={{
-              opacity: { duration: 1.05, ease: [0.16, 1, 0.3, 1] },
-              scale: { duration: 1.35, ease: [0.16, 1, 0.3, 1] },
-            }}
-            style={prefersReduced ? undefined : { x: pointerX, y: pointerY }}
-            className="absolute inset-[-18px] will-change-transform"
-          >
-            <div className="animate-env-breathe absolute inset-0">
-              <Image
-                src={currentAsset.src}
-                alt={currentAsset.alt}
-                fill
-                priority
-                quality={95}
-                sizes="100vw"
-                style={getResponsiveImageStyle(currentAsset)}
-                className="realm-bg-image object-cover"
+        {DOOR_SLIDES.map((slide) => {
+          const slideAsset = IMAGE_MANIFEST[slide.manifestKey];
+          const isCurrent = slide.index === activeDoor;
+          const isPrevious = slide.index === fadingPrevDoor && fadingPrevDoor !== activeDoor;
+          const isFailed = failedImages[slideAsset.id];
+
+          return (
+            <div
+              key={slideAsset.id}
+              className={`absolute inset-0 will-change-[opacity] ${
+                isCurrent
+                  ? "z-[2] opacity-100 transition-opacity duration-300 ease-out"
+                  : isPrevious
+                  ? "z-[1] opacity-100"
+                  : "z-0 opacity-0"
+              }`}
+            >
+              {!isFailed && (
+                <Image
+                  src={slideAsset.src}
+                  alt={slideAsset.alt}
+                  fill
+                  preload={slide.index === 0}
+                  loading={slide.index === 0 ? undefined : "eager"}
+                  quality={95}
+                  sizes="100vw"
+                  onError={() =>
+                    setFailedImages((prev) => ({ ...prev, [slideAsset.id]: true }))
+                  }
+                  style={getResponsiveImageStyle(slideAsset)}
+                  className="realm-bg-image object-cover"
+                />
+              )}
+              <div
+                style={{
+                  background: `radial-gradient(ellipse 65% 55% at 52% 45%, ${slide.accentColor}22 0%, transparent 72%)`,
+                }}
+                className="pointer-events-none absolute inset-0 mix-blend-screen"
               />
             </div>
-            <div
-              style={{
-                background: `radial-gradient(ellipse 65% 55% at 52% 45%, ${currentSlide.accentColor}2e 0%, transparent 72%)`,
-              }}
-              className="animate-env-sheen pointer-events-none absolute inset-0 mix-blend-screen"
-            />
-          </motion.div>
-        </AnimatePresence>
+          );
+        })}
 
         {/* Per-realm calibrated readability scrim + soft vignette */}
         <div
-          className={`absolute inset-0 transition-opacity duration-700 ${getOverlayGradient(
+          className={`relative z-[2] h-full w-full transition-opacity duration-300 ${getOverlayGradient(
             currentAsset.overlayStrength
           )}`}
         />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(12,16,20,0.18)_0%,rgba(12,16,20,0.62)_100%)]" />
+        <div className="absolute inset-0 z-[3] bg-[radial-gradient(circle_at_center,rgba(12,16,20,0.18)_0%,rgba(12,16,20,0.62)_100%)]" />
       </div>
 
       <AtmosphericParticles color={currentSlide.accentColor} />
@@ -341,7 +275,7 @@ export function OpeningExperience() {
       {/* Left-Side Numbered AnchorNav (00..06) */}
       <AnchorNav activeIndex={activeDoor} onSelectDoor={goToDoor} />
 
-      {/* Centered Full-Screen Door Stage with Silky Synced Directional Glide */}
+      {/* Centered Full-Screen Door Stage with Crisp Grounded Transition */}
       <main
         id="main"
         className="relative z-20 flex h-svh w-full flex-col items-center justify-center overflow-hidden px-6 text-center"
@@ -353,24 +287,38 @@ export function OpeningExperience() {
             initial={
               prefersReduced
                 ? { opacity: 1 }
-                : { opacity: 0, y: direction > 0 ? 52 : -52, scale: 0.985 }
+                : {
+                    opacity: 0,
+                    y:
+                      direction > 0
+                        ? DOOR_TRANSITION_CONFIG.stage.enterOffsetY
+                        : -DOOR_TRANSITION_CONFIG.stage.enterOffsetY,
+                  }
             }
             animate={{
               opacity: 1,
               y: 0,
-              scale: 1,
               transition: prefersReduced
                 ? { duration: 0 }
-                : { duration: 0.72, delay: 0.08, ease: [0.16, 1, 0.3, 1] },
+                : {
+                    duration: DOOR_TRANSITION_CONFIG.stage.enterDuration,
+                    delay: DOOR_TRANSITION_CONFIG.stage.enterDelay,
+                    ease: DOOR_TRANSITION_CONFIG.stage.enterEase,
+                  },
             }}
             exit={
               prefersReduced
                 ? { opacity: 0 }
                 : {
                     opacity: 0,
-                    y: direction > 0 ? -44 : 44,
-                    scale: 1.015,
-                    transition: { duration: 0.44, ease: [0.4, 0, 0.2, 1] },
+                    y:
+                      direction > 0
+                        ? -DOOR_TRANSITION_CONFIG.stage.exitOffsetY
+                        : DOOR_TRANSITION_CONFIG.stage.exitOffsetY,
+                    transition: {
+                      duration: DOOR_TRANSITION_CONFIG.stage.exitDuration,
+                      ease: DOOR_TRANSITION_CONFIG.stage.exitEase,
+                    },
                   }
             }
             className="absolute inset-0 mx-auto flex max-w-4xl flex-col items-center justify-center gap-y-7 px-6 sm:gap-y-9"
@@ -406,9 +354,12 @@ export function OpeningExperience() {
                               initial={{ y: "105%" }}
                               animate={{ y: "0%" }}
                               transition={{
-                                duration: 0.56,
-                                ease: [0.16, 1, 0.3, 1],
-                                delay: 0.06 + (wordStart + cIdx) * 0.013,
+                                duration: DOOR_TRANSITION_CONFIG.titleChar.duration,
+                                ease: DOOR_TRANSITION_CONFIG.titleChar.ease,
+                                delay:
+                                  DOOR_TRANSITION_CONFIG.titleChar.delayBase +
+                                  (wordStart + cIdx) *
+                                    DOOR_TRANSITION_CONFIG.titleChar.stagger,
                               }}
                               className="inline-block"
                             >

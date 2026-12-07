@@ -153,6 +153,7 @@ export function TiltCoverCard({
               src={imageSrc}
               alt={imageAlt || title}
               fill
+              loading="eager"
               quality={90}
               sizes="(max-width: 768px) 80vw, 25vw"
               className="object-cover select-none"
@@ -206,6 +207,7 @@ export function TiltCoverCard({
               src={imageSrc}
               alt={imageAlt || title}
               fill
+              loading="eager"
               quality={90}
               sizes="(max-width: 768px) 80vw, 25vw"
               className="object-cover select-none"

@@ -30,8 +30,8 @@ export function ThorgalBadge({
       initial={prefersReduced ? { clipPath: "inset(0 0 0 0)" } : { clipPath: initialClip }}
       animate={{ clipPath: "inset(0 0 0 0)" }}
       transition={{
-        duration: prefersReduced ? 0 : 0.62,
-        ease: [0.16, 1, 0.3, 1],
+        duration: prefersReduced ? 0 : 0.4,
+        ease: [0.22, 1, 0.36, 1],
         delay: prefersReduced ? 0 : delay,
       }}
       className={`inline-flex size-fit items-center bg-[#e5e5e5] px-2.5 py-1 font-sans text-[11px] font-bold tracking-[0.14em] text-[#22201d] uppercase ${

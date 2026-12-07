@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import Image from "next/image";
 import type { ImageManifestEntry } from "@/types/image";
 import { getOverlayGradient, getResponsiveImageStyle } from "@/lib/realm-styles";
@@ -13,23 +16,27 @@ export function EnvironmentBackdrop({
   priority = false,
   className = "",
 }: EnvironmentBackdropProps) {
+  const [failed, setFailed] = useState(false);
+
   return (
     <div
       aria-hidden="true"
       className={`pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#0C1014] ${className}`}
     >
-      <div className="animate-env-breathe absolute inset-0">
+      {!failed && (
         <Image
           src={asset.src}
           alt={asset.alt}
           fill
-          priority={priority}
+          preload={priority}
+          loading={priority ? undefined : "eager"}
           quality={95}
           sizes="100vw"
+          onError={() => setFailed(true)}
           style={getResponsiveImageStyle(asset)}
-          className="realm-bg-image object-cover transition-transform duration-1000 ease-out"
+          className="realm-bg-image object-cover"
         />
-      </div>
+      )}
       {/* Calibrated directional scrim per realm, never a uniform heavy wash */}
       <div className={`absolute inset-0 ${getOverlayGradient(asset.overlayStrength)}`} />
       {/* Subtle top vignette for header legibility */}

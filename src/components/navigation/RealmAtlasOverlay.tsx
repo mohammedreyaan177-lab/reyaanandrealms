@@ -79,9 +79,10 @@ export function RealmAtlasOverlay({
                 src={asset.src}
                 alt={asset.alt}
                 fill
+                loading="eager"
                 quality={90}
                 sizes="(max-width: 768px) 100vw, 33vw"
-                className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform group-hover:scale-105"
+                className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#0C1014]/95 via-[#0C1014]/55 to-[#0C1014]/25" />
               <div className="relative z-10">

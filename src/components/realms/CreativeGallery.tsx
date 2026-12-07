@@ -43,7 +43,7 @@ export function CreativeGallery() {
             key={slide.id}
             type="button"
             onClick={() => setActiveIndex(idx)}
-            className="group relative aspect-video cursor-pointer overflow-hidden border border-[#22201d]/20 bg-[#22201d] text-left transition hover:border-[#22201d]"
+            className="group relative aspect-video cursor-pointer overflow-hidden border border-[#22201d]/20 bg-[#151B20] text-left transition-colors hover:border-[#22201d]"
           >
             <Image
               src={slide.src}
@@ -51,7 +51,7 @@ export function CreativeGallery() {
               fill
               quality={90}
               sizes="(max-width: 768px) 100vw, 33vw"
-              className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform group-hover:scale-105"
+              className="object-cover transition-transform duration-300 ease-out group-hover:scale-105"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#0C1014]/90 via-[#0C1014]/20 to-transparent" />
             <div className="absolute inset-x-0 bottom-0 flex items-center justify-between p-4">

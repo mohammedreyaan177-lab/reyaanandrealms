@@ -41,11 +41,11 @@ export function TextReveal({
             whileInView={mode === "inView" ? { y: "0%", opacity: 1 } : undefined}
             viewport={mode === "inView" ? { once: true, amount: 0.05 } : undefined}
             transition={{
-              duration: 0.62,
-              ease: [0.16, 1, 0.3, 1],
-              delay: delay + index * 0.028,
+              duration: 0.42,
+              ease: [0.22, 1, 0.36, 1],
+              delay: delay + index * 0.02,
             }}
-            className="inline-block will-change-transform"
+            className="inline-block"
           >
             {word}
             {index < words.length - 1 ? "\u00A0" : ""}

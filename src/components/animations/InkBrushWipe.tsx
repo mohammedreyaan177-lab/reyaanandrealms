@@ -1,19 +1,20 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 
 interface InkBrushWipeProps {
-  phase: "covering" | "unveiling";
+  phase: "covering" | "holding" | "unveiling";
 }
 
 /**
- * Full-viewport HTML5 Canvas diagonal dry-ink brush transition replicating
- * thorgal.com's crisp crossing black brush lines across both PC and mobile.
+ * Full-viewport HTML5 Canvas diagonal calligraphic dry-brush wipe
+ * matching thorgal.com's exact angled ink sweep & paint flecks across PC and mobile.
+ * Uses useLayoutEffect + synchronous Frame 0 render so switching phases never flashes transparent.
  */
 export function InkBrushWipe({ phase }: InkBrushWipeProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -32,120 +33,153 @@ export function InkBrushWipe({ phase }: InkBrushWipeProps) {
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (phase === "holding") {
+        ctx.fillStyle = "#000000";
+        ctx.fillRect(0, 0, width, height);
+      }
     };
     resize();
-    window.addEventListener("resize", resize, { passive: true });
 
-    // Staggered horizontal-slanted brush bands + sharp crossing ink spikes matching thorgal.com
-    const bandCount = 30;
-    const bands = Array.from({ length: bandCount }, (_, i) => {
-      const h1 = Math.sin(i * 12.9898 + 1.2) * 43758.5453;
+    if (phase === "holding") {
+      window.addEventListener("resize", resize, { passive: true });
+      return () => window.removeEventListener("resize", resize);
+    }
+
+    // Organic dry-brush bristle profile + stray diagonal ink flecks matching thorgal.com
+    const profileCount = 72;
+    const bristleOffsets = Array.from({ length: profileCount }, (_, i) => {
+      const h1 = Math.sin(i * 17.31 + 0.7) * 43758.5453;
       const r1 = h1 - Math.floor(h1);
-      const h2 = Math.sin(i * 78.233 + 4.7) * 29143.173;
+      const h2 = Math.sin(i * 43.17 + 2.1) * 19283.713;
       const r2 = h2 - Math.floor(h2);
+      const isLongTooth = i % 5 === 0 || i % 7 === 0;
       return {
-        normY: i / bandCount,
-        lag: r1 * 0.16,
-        advance: (r2 - 0.35) * 190,
-        spikes: 3 + (i % 4),
-        spikeReach: 75 + r1 * 185,
-        r1,
-        r2,
+        vNorm: i / (profileCount - 1),
+        offset: (r1 - 0.5) * (isLongTooth ? 92 : 34),
+        tooth: isLongTooth ? (r2 > 0.45 ? 1 : -1) * (46 + r1 * 84) : (r2 - 0.5) * 26,
       };
     });
 
-    // Fast decisive sweep (matches thorgal.com crisp pace without feeling floaty/sluggish)
-    const duration = phase === "covering" ? 375 : 430;
+    const flecks = Array.from({ length: 18 }, (_, i) => {
+      const h1 = Math.sin(i * 91.7 + 3.4) * 31415.926;
+      const r1 = h1 - Math.floor(h1);
+      const h2 = Math.sin(i * 27.9 + 1.1) * 27182.818;
+      const r2 = h2 - Math.floor(h2);
+      return {
+        vNorm: 0.08 + r1 * 0.84,
+        uLead: 24 + r2 * 130,
+        len: 16 + r1 * 62,
+        thick: 2.5 + r2 * 7,
+      };
+    });
+
+    const duration = phase === "covering" ? 400 : 440;
     const start = performance.now();
     let rafId = 0;
 
     const easeInOutCubic = (t: number) =>
       t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-    const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
+    const easeOutQuart = (t: number) => 1 - Math.pow(1 - t, 4);
 
     const render = (now: number) => {
       const elapsed = now - start;
-      const rawT = Math.min(1, elapsed / duration);
+      const rawT = Math.max(0, Math.min(1, elapsed / duration));
+      const t = phase === "covering" ? easeInOutCubic(rawT) : easeOutQuart(rawT);
+
       ctx.clearRect(0, 0, width, height);
-      ctx.fillStyle = "#060709";
+      ctx.fillStyle = "#000000";
 
-      const isMobile = width < 640;
-      const scaleX = Math.min(1.1, Math.max(0.42, width / 1280));
-      const slantSpan = height * (isMobile ? 0.14 : 0.22);
-      const bandH = height / bandCount + 6;
+      // Cover (-31deg): sweeps bottom-left & center fast, sealing top-right last
+      // Unveil (+38deg): reveals top-left first, sweeping cleanly off bottom-right
+      const angle = phase === "covering" ? -0.54 : 0.66;
+      const cos = Math.cos(angle);
+      const sin = Math.sin(angle);
 
-      for (const b of bands) {
-        const y0 = b.normY * height - 3;
-        const localT = Math.max(0, Math.min(1, (rawT - b.lag) / (1 - 0.16)));
-        const eased =
-          phase === "covering" ? easeInOutCubic(localT) : easeOutCubic(localT);
+      const corners = [
+        [0, 0],
+        [width, 0],
+        [0, height],
+        [width, height],
+      ];
+      let minU = Infinity;
+      let maxU = -Infinity;
+      let minV = Infinity;
+      let maxV = -Infinity;
+      for (const [cx, cy] of corners) {
+        const u = cx * cos + cy * sin;
+        const v = -cx * sin + cy * cos;
+        if (u < minU) minU = u;
+        if (u > maxU) maxU = u;
+        if (v < minV) minV = v;
+        if (v > maxV) maxV = v;
+      }
 
-        // Cover tilts forward (\), unveil tilts backward (/) exactly matching thorgal.com frames
-        const diagShift =
-          phase === "covering"
-            ? b.normY * slantSpan
-            : (1 - b.normY) * slantSpan;
+      const scale = Math.min(1.1, Math.max(0.5, width / 1280));
+      const padU = 220 * scale;
+      const padV = 120 * scale;
+      const uStart = minU - padU;
+      const uEnd = maxU + padU;
+      const frontierU = uStart + t * (uEnd - uStart);
+      const vSpan = maxV - minV + padV * 2;
+      const vBase = minV - padV;
 
-        const travelStart = -slantSpan - 440 * scaleX;
-        const travelEnd = width + slantSpan + 460 * scaleX;
-        const edgeX =
-          travelStart +
-          eased * (travelEnd - travelStart) +
-          diagShift +
-          b.advance * scaleX * (1 - localT * 0.6);
+      ctx.save();
+      ctx.rotate(angle);
 
-        ctx.beginPath();
-        if (phase === "covering") {
-          ctx.moveTo(-140, y0);
-          ctx.lineTo(edgeX, y0);
+      ctx.beginPath();
+      if (phase === "covering") {
+        ctx.moveTo(minU - 360, vBase);
+        for (const p of bristleOffsets) {
+          const v = vBase + p.vNorm * vSpan;
+          const u = frontierU + (p.offset + p.tooth * (1 - rawT * 0.45)) * scale;
+          ctx.lineTo(u, v);
+        }
+        ctx.lineTo(minU - 360, vBase + vSpan);
+        ctx.closePath();
+        ctx.fill();
 
-          // Long tapered needle-sharp ink lines crossing ahead of the solid curtain
-          for (let s = 0; s < b.spikes; s++) {
-            const subTop = y0 + (s / b.spikes) * bandH;
-            const subMid = y0 + ((s + 0.45) / b.spikes) * bandH;
-            const subBot = y0 + ((s + 1) / b.spikes) * bandH;
-            const tipReach =
-              b.spikeReach *
-              scaleX *
-              (s % 2 === 0 ? 1 : -0.45) *
-              (0.6 + 0.4 * Math.sin(b.r2 * 6 + s)) *
-              (1 - rawT * 0.35);
-
-            ctx.lineTo(edgeX + tipReach * 0.3, subTop);
-            ctx.lineTo(edgeX + tipReach, subMid);
-            ctx.lineTo(edgeX + tipReach * 0.12, subBot);
+        if (rawT > 0.04 && rawT < 0.94) {
+          for (const f of flecks) {
+            const v = vBase + f.vNorm * vSpan;
+            const u = frontierU + f.uLead * scale * (1 - rawT * 0.35);
+            const len = f.len * scale;
+            const th = f.thick * scale;
+            ctx.beginPath();
+            ctx.moveTo(u, v);
+            ctx.lineTo(u + len, v - th * 0.35);
+            ctx.lineTo(u + len * 0.72, v + th * 0.7);
+            ctx.closePath();
+            ctx.fill();
           }
+        }
+      } else {
+        ctx.moveTo(maxU + 360, vBase);
+        for (const p of bristleOffsets) {
+          const v = vBase + p.vNorm * vSpan;
+          const u = frontierU + (p.offset - p.tooth * (1 - rawT * 0.3)) * scale;
+          ctx.lineTo(u, v);
+        }
+        ctx.lineTo(maxU + 360, vBase + vSpan);
+        ctx.closePath();
+        ctx.fill();
 
-          ctx.lineTo(-140, y0 + bandH);
-          ctx.closePath();
-          ctx.fill();
-        } else {
-          if (edgeX < width + 240 * scaleX) {
-            ctx.moveTo(width + 140, y0);
-            ctx.lineTo(edgeX, y0);
-
-            for (let s = 0; s < b.spikes; s++) {
-              const subTop = y0 + (s / b.spikes) * bandH;
-              const subMid = y0 + ((s + 0.45) / b.spikes) * bandH;
-              const subBot = y0 + ((s + 1) / b.spikes) * bandH;
-              const tipReach =
-                b.spikeReach *
-                scaleX *
-                (s % 2 === 0 ? -1 : 0.48) *
-                (0.65 + 0.35 * Math.cos(b.r1 * 5 + s)) *
-                (1 - rawT * 0.25);
-
-              ctx.lineTo(edgeX + tipReach * 0.25, subTop);
-              ctx.lineTo(edgeX + tipReach, subMid);
-              ctx.lineTo(edgeX + tipReach * 0.1, subBot);
-            }
-
-            ctx.lineTo(width + 140, y0 + bandH);
+        if (rawT > 0.06 && rawT < 0.92) {
+          for (const f of flecks) {
+            const v = vBase + f.vNorm * vSpan;
+            const u = frontierU - f.uLead * 0.85 * scale * (1 - rawT * 0.25);
+            const len = f.len * 0.9 * scale;
+            const th = f.thick * scale;
+            ctx.beginPath();
+            ctx.moveTo(u, v);
+            ctx.lineTo(u - len, v + th * 0.35);
+            ctx.lineTo(u - len * 0.65, v - th * 0.65);
             ctx.closePath();
             ctx.fill();
           }
         }
       }
+
+      ctx.restore();
 
       if (rawT < 1) {
         rafId = requestAnimationFrame(render);
@@ -154,7 +188,10 @@ export function InkBrushWipe({ phase }: InkBrushWipeProps) {
       }
     };
 
+    // Paint frame 0 synchronously before browser composites so phase switches never blink
+    render(start);
     rafId = requestAnimationFrame(render);
+    window.addEventListener("resize", resize, { passive: true });
     return () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener("resize", resize);
@@ -162,10 +199,18 @@ export function InkBrushWipe({ phase }: InkBrushWipeProps) {
   }, [phase]);
 
   return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[9995]"
-    />
+    <>
+      {phase === "holding" && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-[9994] bg-black"
+        />
+      )}
+      <canvas
+        ref={canvasRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-[9995]"
+      />
+    </>
   );
 }

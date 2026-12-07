@@ -43,7 +43,7 @@ export function BrushTransitionProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const prefersReduced = useReducedMotion();
 
-  const [phase, setPhase] = useState<"idle" | "covering" | "unveiling">("idle");
+  const [phase, setPhase] = useState<"idle" | "covering" | "holding" | "unveiling">("idle");
   const pendingPathRef = useRef<string | null>(null);
   const timerRef = useRef<number | null>(null);
   const coverDoneRef = useRef(false);
@@ -53,7 +53,7 @@ export function BrushTransitionProvider({ children }: { children: ReactNode }) {
     const id = window.setTimeout(() => {
       router.prefetch("/");
       REALMS.forEach((r) => router.prefetch(r.href));
-    }, 250);
+    }, 200);
     return () => window.clearTimeout(id);
   }, [router]);
 
@@ -74,7 +74,10 @@ export function BrushTransitionProvider({ children }: { children: ReactNode }) {
 
   const navigateWithBrush = useCallback(
     (href: string, _options?: PortalHandoffOptions) => {
-      if (!href || href === pathname) return;
+      if (!href) return;
+      if (phase === "covering" || phase === "holding") return;
+      const targetPath = href.split("#")[0].split("?")[0];
+      if (targetPath === pathname) return;
 
       if (prefersReduced) {
         forceInstantTop();
@@ -84,22 +87,59 @@ export function BrushTransitionProvider({ children }: { children: ReactNode }) {
 
       clearTimers();
       coverDoneRef.current = false;
-      pendingPathRef.current = href.split("#")[0].split("?")[0];
+      pendingPathRef.current = targetPath;
       setPhase("covering");
 
-      // Wait until the black ink lines completely cross & seal the screen (390ms),
-      // jump scroll to y=0 invisibly behind solid black, then swap route cleanly.
+      // Wait until the diagonal ink brush covers 100% of screen (410ms),
+      // enter solid black holding state, jump scroll to y=0, and push next route.
       timerRef.current = window.setTimeout(() => {
         coverDoneRef.current = true;
+        setPhase("holding");
         forceInstantTop();
         router.push(href, { scroll: false });
-      }, 395);
+      }, 410);
     },
-    [pathname, prefersReduced, router]
+    [pathname, phase, prefersReduced, router]
   );
 
+  // Intercept every internal <a href="/..."> page jump across the whole site so all routes use the ink wipe
   useEffect(() => {
-    if (phase === "covering" && pendingPathRef.current === pathname) {
+    const onDocumentClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+        return;
+      }
+      const target = e.target as HTMLElement | null;
+      const anchor = target?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!anchor) return;
+      if (anchor.target && anchor.target !== "_self") return;
+      if (anchor.hasAttribute("download")) return;
+
+      const rawHref = anchor.getAttribute("href");
+      if (!rawHref || rawHref.startsWith("#") || rawHref.startsWith("mailto:") || rawHref.startsWith("tel:")) {
+        return;
+      }
+
+      try {
+        const url = new URL(anchor.href, window.location.origin);
+        if (url.origin !== window.location.origin) return;
+        const nextPath = url.pathname + url.search + url.hash;
+        if (url.pathname === pathname) return;
+        e.preventDefault();
+        navigateWithBrush(nextPath);
+      } catch {
+        // Ignore malformed URLs
+      }
+    };
+
+    document.addEventListener("click", onDocumentClick);
+    return () => document.removeEventListener("click", onDocumentClick);
+  }, [navigateWithBrush, pathname]);
+
+  useEffect(() => {
+    if (
+      (phase === "covering" || phase === "holding") &&
+      pendingPathRef.current === pathname
+    ) {
       pendingPathRef.current = null;
       clearTimers();
 
@@ -126,24 +166,24 @@ export function BrushTransitionProvider({ children }: { children: ReactNode }) {
       if (coverDoneRef.current) {
         return startUnveil();
       } else {
-        // Wait for cover animation to finish sealing screen before unveiling
         timerRef.current = window.setTimeout(() => {
           coverDoneRef.current = true;
+          setPhase("holding");
           startUnveil();
-        }, 120);
+        }, 140);
       }
     }
   }, [pathname, phase]);
 
   // Safety guard so transitions never lock
   useEffect(() => {
-    if (phase === "covering") {
+    if (phase === "covering" || phase === "holding") {
       const safety = window.setTimeout(() => {
         forceInstantTop();
         setPhase("unveiling");
         window.setTimeout(() => {
           setPhase("idle");
-        }, 480);
+        }, 460);
       }, 2200);
       return () => window.clearTimeout(safety);
     }

@@ -7,11 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   motion,
-  useMotionValue,
   useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
 } from "framer-motion";
 import { REALMS } from "@/data/realms";
 import { PROFILE } from "@/data/profile";
@@ -56,58 +52,24 @@ export function RealmShell({ realm, children }: RealmShellProps) {
   const { navigateWithBrush, isTransitioning } = useBrushTransition();
   const heroRef = useRef<HTMLElement>(null);
   const [isHeroVisible, setIsHeroVisible] = useState(true);
-
-  const rawPointerX = useMotionValue(0);
-  const pointerX = useSpring(rawPointerX, {
-    stiffness: 68,
-    damping: 24,
-    mass: 0.6,
-  });
+  const [heroImgError, setHeroImgError] = useState(false);
+  const [footerImgError, setFooterImgError] = useState(false);
 
   const asset = IMAGE_MANIFEST[realm.manifestKey];
   const currentIndex = REALMS.findIndex((r) => r.id === realm.id);
   const nextRealm = REALMS[(currentIndex + 1) % REALMS.length];
   const nextAsset = IMAGE_MANIFEST[nextRealm.manifestKey];
 
-  const { scrollYProgress: rawScrollProgress } = useScroll({
-    target: heroRef,
-    offset: ["start start", "end start"],
-  });
-  const heroScrollProgress = useSpring(rawScrollProgress, {
-    stiffness: 118,
-    damping: 28,
-    mass: 0.45,
-    restDelta: 0.0004,
-  });
-
-  const bgScale = useTransform(heroScrollProgress, [0, 1], [1.03, 1.13]);
-  const bgY = useTransform(heroScrollProgress, [0, 1], ["0%", "10%"]);
-  const contentOpacity = useTransform(heroScrollProgress, [0, 0.78], [1, 0.15]);
-
   const progressRef = useRef(0);
-  const displayProgressRef = useRef(0);
-  const overscrollRafRef = useRef(0);
   const decayTimerRef = useRef<number | null>(null);
   const touchStartYRef = useRef(0);
   const triggeredRef = useRef(false);
-  const maxScrollRef = useRef(0);
+  const reachedBottomAtRef = useRef(0);
 
-  const footerHorizonRef = useRef<HTMLDivElement>(null);
-  const footerBgRef = useRef<HTMLDivElement>(null);
-  const footerContentRef = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
   const progressLabelRef = useRef<HTMLSpanElement>(null);
 
   const writeOverscrollDom = (next: number) => {
-    if (footerHorizonRef.current) {
-      footerHorizonRef.current.style.transform = `translate3d(0, ${(-next * 36).toFixed(2)}px, 0)`;
-    }
-    if (footerBgRef.current) {
-      footerBgRef.current.style.transform = `scale(${(1.02 + next * 0.1).toFixed(4)})`;
-    }
-    if (footerContentRef.current) {
-      footerContentRef.current.style.opacity = String(1 - next * 0.4);
-    }
     if (progressBarRef.current) {
       progressBarRef.current.style.transform = `scaleX(${next.toFixed(4)})`;
     }
@@ -119,40 +81,14 @@ export function RealmShell({ realm, children }: RealmShellProps) {
     }
   };
 
-  const applyOverscrollDom = (next: number) => {
-    progressRef.current = next;
-    if (overscrollRafRef.current !== 0) return;
-
-    const tick = () => {
-      const target = progressRef.current;
-      const curr = displayProgressRef.current;
-      const diff = target - curr;
-      if (Math.abs(diff) < 0.0015) {
-        displayProgressRef.current = target;
-        writeOverscrollDom(target);
-        overscrollRafRef.current = 0;
-        return;
-      }
-      displayProgressRef.current = curr + diff * 0.18;
-      writeOverscrollDom(displayProgressRef.current);
-      overscrollRafRef.current = window.requestAnimationFrame(tick);
-    };
-
-    overscrollRafRef.current = window.requestAnimationFrame(tick);
-  };
-
   useEffect(() => {
     triggeredRef.current = false;
     progressRef.current = 0;
-    displayProgressRef.current = 0;
+    reachedBottomAtRef.current = 0;
+    setHeroImgError(false);
+    setFooterImgError(false);
     writeOverscrollDom(0);
     router.prefetch(nextRealm.href);
-    return () => {
-      if (overscrollRafRef.current !== 0) {
-        window.cancelAnimationFrame(overscrollRafRef.current);
-        overscrollRafRef.current = 0;
-      }
-    };
   }, [realm.id, router, nextRealm.href]);
 
   // Pause background WebGL particle loop when hero scrolls out of view
@@ -171,34 +107,23 @@ export function RealmShell({ realm, children }: RealmShellProps) {
   }, []);
 
   useEffect(() => {
-    if (prefersReduced) {
-      rawPointerX.set(0);
-      return;
-    }
-    if (!window.matchMedia("(pointer: fine)").matches) return;
+    const getLiveMaxScroll = () =>
+      Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
 
-    const onPointerMove = (e: PointerEvent) => {
-      const nx = (e.clientX / window.innerWidth - 0.5) * 2;
-      rawPointerX.set(nx * -8);
+    const onScrollPosition = () => {
+      const maxScroll = getLiveMaxScroll();
+      if (window.scrollY >= maxScroll - 48) {
+        if (reachedBottomAtRef.current === 0) {
+          reachedBottomAtRef.current = performance.now();
+        }
+      } else {
+        reachedBottomAtRef.current = 0;
+        if (progressRef.current > 0) {
+          progressRef.current = 0;
+          writeOverscrollDom(0);
+        }
+      }
     };
-
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
-    return () => window.removeEventListener("pointermove", onPointerMove);
-  }, [prefersReduced, rawPointerX]);
-
-  useEffect(() => {
-    const updateMaxScroll = () => {
-      maxScrollRef.current =
-        document.documentElement.scrollHeight - window.innerHeight;
-    };
-    updateMaxScroll();
-
-    const resizeObserver =
-      typeof ResizeObserver !== "undefined"
-        ? new ResizeObserver(updateMaxScroll)
-        : null;
-    resizeObserver?.observe(document.documentElement);
-    window.addEventListener("resize", updateMaxScroll, { passive: true });
 
     const scheduleDecay = () => {
       if (decayTimerRef.current !== null) {
@@ -206,20 +131,32 @@ export function RealmShell({ realm, children }: RealmShellProps) {
       }
       decayTimerRef.current = window.setTimeout(() => {
         progressRef.current = 0;
-        applyOverscrollDom(0);
-      }, 480);
+        writeOverscrollDom(0);
+      }, 650);
     };
 
     const advanceOverscroll = (delta: number) => {
       if (triggeredRef.current || isTransitioning) return;
       if (document.body.style.overflow === "hidden") return;
 
-      if (window.scrollY < maxScrollRef.current - 28) return;
+      const maxScroll = getLiveMaxScroll();
+      if (window.scrollY < maxScroll - 48) {
+        reachedBottomAtRef.current = 0;
+        return;
+      }
 
-      const rawNext = progressRef.current + delta * 0.0054;
+      const now = performance.now();
+      if (reachedBottomAtRef.current === 0) {
+        reachedBottomAtRef.current = now;
+        return;
+      }
+      // Require brief bottom settle (120ms) so downward scrolling down the page stops cleanly at the footer before transferring on the next push
+      if (now - reachedBottomAtRef.current < 120) return;
+
+      const rawNext = progressRef.current + delta * 0.011;
       const next = rawNext >= 0.96 ? 1 : Math.min(1, rawNext);
       progressRef.current = next;
-      applyOverscrollDom(next);
+      writeOverscrollDom(next);
 
       if (next >= 1) {
         triggeredRef.current = true;
@@ -233,7 +170,7 @@ export function RealmShell({ realm, children }: RealmShellProps) {
     };
 
     const onWheel = (e: WheelEvent) => {
-      if (e.deltaY > 0) advanceOverscroll(e.deltaY);
+      if (e.deltaY > 4) advanceOverscroll(e.deltaY);
     };
 
     const onTouchStart = (e: TouchEvent) => {
@@ -243,16 +180,17 @@ export function RealmShell({ realm, children }: RealmShellProps) {
     const onTouchMove = (e: TouchEvent) => {
       const deltaY = touchStartYRef.current - e.touches[0].clientY;
       touchStartYRef.current = e.touches[0].clientY;
-      if (deltaY > 0) advanceOverscroll(deltaY * 1.4);
+      if (deltaY > 2) advanceOverscroll(deltaY * 1.45);
     };
 
+    onScrollPosition();
+    window.addEventListener("scroll", onScrollPosition, { passive: true });
     window.addEventListener("wheel", onWheel, { passive: true });
     window.addEventListener("touchstart", onTouchStart, { passive: true });
     window.addEventListener("touchmove", onTouchMove, { passive: true });
 
     return () => {
-      resizeObserver?.disconnect();
-      window.removeEventListener("resize", updateMaxScroll);
+      window.removeEventListener("scroll", onScrollPosition);
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("touchstart", onTouchStart);
       window.removeEventListener("touchmove", onTouchMove);
@@ -283,37 +221,29 @@ export function RealmShell({ realm, children }: RealmShellProps) {
         data-door-header={realm.id}
         className="relative isolate flex min-h-svh flex-col justify-center overflow-hidden bg-[#0C1014] pt-28 pb-36 text-[#efeeed] lg:pt-32 lg:pb-40"
       >
-        {/* Scroll-linked + Mouse-Parallax Realm Environment */}
-        <motion.div
+        {/* Grounded Persistent Realm Environment (stable dimensions, zero spring drift) */}
+        <div
           aria-hidden="true"
-          style={
-            prefersReduced
-              ? undefined
-              : {
-                  scale: bgScale,
-                  y: bgY,
-                  x: pointerX,
-                }
-          }
-          className="pointer-events-none absolute inset-[-20px] z-0 will-change-transform"
+          className="pointer-events-none absolute inset-0 z-0"
         >
-          <div className="animate-env-breathe absolute inset-0">
+          {!heroImgError && (
             <Image
               src={asset.src}
               alt={asset.alt}
               fill
-              priority
+              preload
               quality={95}
               sizes="100vw"
+              onError={() => setHeroImgError(true)}
               style={getResponsiveImageStyle(asset)}
               className="realm-bg-image object-cover"
             />
-          </div>
+          )}
           <div
             style={{
-              background: `radial-gradient(ellipse 68% 58% at 62% 45%, ${realm.accentColor}2c 0%, transparent 72%)`,
+              background: `radial-gradient(ellipse 68% 58% at 62% 45%, ${realm.accentColor}22 0%, transparent 72%)`,
             }}
-            className="animate-env-sheen pointer-events-none absolute inset-0 mix-blend-screen"
+            className="pointer-events-none absolute inset-0 mix-blend-screen"
           />
           <div
             className={`absolute inset-0 ${getOverlayGradient(
@@ -322,15 +252,12 @@ export function RealmShell({ realm, children }: RealmShellProps) {
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#0C1014]/84 via-[#0C1014]/42 to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-b from-[#0C1014]/60 via-transparent to-[#0C1014]/75" />
-        </motion.div>
+        </div>
 
         <AtmosphericParticles color={realm.accentColor} active={isHeroVisible} />
 
         {/* Aligned Grid: Spine Column (w-7) + Main Content Column */}
-        <motion.div
-          style={prefersReduced ? undefined : { opacity: contentOpacity }}
-          className="relative z-10 mx-auto w-full max-w-6xl px-5 sm:px-8 lg:pl-24"
-        >
+        <div className="relative z-10 mx-auto w-full max-w-6xl px-5 sm:px-8 lg:pl-24">
           <div className="grid max-w-4xl grid-cols-[28px_1fr] gap-x-4 sm:grid-cols-[34px_1fr] sm:gap-x-7">
             {/* Row 1: Empty spine cell + Back to Realms link aligned cleanly with title */}
             <div aria-hidden="true" />
@@ -440,7 +367,7 @@ export function RealmShell({ realm, children }: RealmShellProps) {
               </p>
             </motion.div>
           </div>
-        </motion.div>
+        </div>
 
         {/* Bottom Scroll Cue above Torn Horizon */}
         <div className="pointer-events-auto absolute bottom-10 left-1/2 z-30 -translate-x-1/2 sm:bottom-12">
@@ -468,43 +395,37 @@ export function RealmShell({ realm, children }: RealmShellProps) {
         data-door-footer={nextRealm.id}
         className="relative isolate flex min-h-[75svh] flex-col items-center justify-center overflow-hidden bg-[#0C1014] px-6 pt-36 pb-24 text-center text-[#efeeed]"
       >
-        <div
-          ref={footerHorizonRef}
-          className="pointer-events-none absolute inset-x-0 -top-px z-20 transition-transform duration-150 ease-out will-change-transform"
-        >
+        <div className="pointer-events-none absolute inset-x-0 -top-px z-20">
           <BrushHorizonEdge fill="#efeeed" flip />
         </div>
 
         <div
-          ref={footerBgRef}
           aria-hidden="true"
-          style={{ transform: "scale(1.02)" }}
-          className="pointer-events-none absolute inset-0 z-0 transition-transform duration-150 ease-out will-change-transform"
+          className="pointer-events-none absolute inset-0 z-0"
         >
-          <div className="animate-env-breathe absolute inset-0">
+          {!footerImgError && (
             <Image
               src={nextAsset.src}
               alt={nextAsset.alt}
               fill
+              loading="eager"
               quality={95}
               sizes="100vw"
+              onError={() => setFooterImgError(true)}
               style={getResponsiveImageStyle(nextAsset)}
               className="realm-bg-image object-cover opacity-80"
             />
-          </div>
+          )}
           <div
             style={{
-              background: `radial-gradient(ellipse 65% 55% at 50% 42%, ${nextRealm.accentColor}28 0%, transparent 72%)`,
+              background: `radial-gradient(ellipse 65% 55% at 50% 42%, ${nextRealm.accentColor}20 0%, transparent 72%)`,
             }}
-            className="animate-env-sheen pointer-events-none absolute inset-0 mix-blend-screen"
+            className="pointer-events-none absolute inset-0 mix-blend-screen"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#0C1014]/90 via-[#0C1014]/50 to-[#0C1014]/65" />
         </div>
 
-        <div
-          ref={footerContentRef}
-          className="relative z-10 flex max-w-3xl flex-col items-center gap-y-6 transition-opacity duration-150"
-        >
+        <div className="relative z-10 flex max-w-3xl flex-col items-center gap-y-6">
           <ThorgalBadge>Next Realm · {nextRealm.number}</ThorgalBadge>
 
           <h2 className="font-display text-4xl font-bold tracking-[-0.02em] text-[#efeeed] uppercase sm:text-6xl">

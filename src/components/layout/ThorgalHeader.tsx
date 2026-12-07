@@ -94,8 +94,8 @@ export function ThorgalHeader({
       <motion.header
         initial={prefersReduced ? { y: 0 } : { y: -88 }}
         animate={{ y: pinned ? 0 : -92 }}
-        transition={{ duration: prefersReduced ? 0 : 0.42, ease: [0.16, 1, 0.3, 1] }}
-        className={`fixed inset-x-0 top-0 z-50 px-4 py-3.5 transition-[background-color,color,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform sm:px-6 ${surfaceClasses}`}
+        transition={{ duration: prefersReduced ? 0 : 0.28, ease: "easeOut" }}
+        className={`fixed inset-x-0 top-0 z-50 px-4 py-3.5 transition-colors duration-300 will-change-transform sm:px-6 ${surfaceClasses}`}
       >
         <div className="grid h-12 w-full grid-cols-3 items-center justify-between lg:grid-cols-[8px_1fr_57px_auto_57px_1fr_8px]">
           {/* Left outer rounded bracket */}

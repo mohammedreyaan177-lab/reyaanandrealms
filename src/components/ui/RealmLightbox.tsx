@@ -32,6 +32,7 @@ export function RealmLightbox({
   onChangeIndex,
 }: RealmLightboxProps) {
   const [mounted, setMounted] = useState(false);
+  const [failedSlides, setFailedSlides] = useState<Record<string, boolean>>({});
   const prefersReduced = useReducedMotion();
 
   useEffect(() => {
@@ -98,20 +99,26 @@ export function RealmLightbox({
         <AnimatePresence mode="wait">
           <motion.div
             key={current.id}
-            initial={prefersReduced ? { opacity: 1 } : { opacity: 0, scale: 0.985 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.99 }}
-            transition={{ duration: prefersReduced ? 0 : 0.36, ease: [0.16, 1, 0.3, 1] }}
+            initial={prefersReduced ? { opacity: 1 } : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={prefersReduced ? { opacity: 0 } : { opacity: 0 }}
+            transition={{ duration: prefersReduced ? 0 : 0.22, ease: "easeOut" }}
             className="relative h-full min-h-[55vh] w-full overflow-hidden rounded-xl border border-white/10 bg-[#1B242C]"
           >
-            <Image
-              src={current.src}
-              alt={current.alt}
-              fill
-              quality={95}
-              sizes="95vw"
-              className="object-contain"
-            />
+            {!failedSlides[current.id] && (
+              <Image
+                src={current.src}
+                alt={current.alt}
+                fill
+                loading="eager"
+                quality={95}
+                sizes="95vw"
+                onError={() =>
+                  setFailedSlides((prev) => ({ ...prev, [current.id]: true }))
+                }
+                className="object-contain"
+              />
+            )}
           </motion.div>
         </AnimatePresence>
 
