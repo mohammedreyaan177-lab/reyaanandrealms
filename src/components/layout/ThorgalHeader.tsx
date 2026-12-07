@@ -32,39 +32,57 @@ export function ThorgalHeader({
   const lastYRef = useRef(0);
 
   useEffect(() => {
-    const onScroll = () => {
+    const heroEl = adaptiveContrast
+      ? document.querySelector("[data-door-header]")
+      : null;
+    const footerEl = adaptiveContrast
+      ? document.querySelector("[data-door-footer]")
+      : null;
+    let rafId = 0;
+
+    const updateFromScroll = () => {
+      rafId = 0;
       const y = window.scrollY;
       const delta = y - lastYRef.current;
       lastYRef.current = y;
 
       if (adaptiveContrast) {
-        const heroEl = document.querySelector("[data-door-header]");
         const heroBottom = heroEl
           ? heroEl.getBoundingClientRect().bottom
           : window.innerHeight * 0.85;
-        const footerEl = document.querySelector("[data-door-footer]");
         const footerTop = footerEl
           ? footerEl.getBoundingClientRect().top
           : Number.POSITIVE_INFINITY;
-        setIsOverLightSurface(heroBottom < 84 && footerTop > 84);
+        const nextOverLight = heroBottom < 84 && footerTop > 84;
+        setIsOverLightSurface((prev) =>
+          prev === nextOverLight ? prev : nextOverLight
+        );
       } else {
-        setIsOverLightSurface(false);
+        setIsOverLightSurface((prev) => (prev ? false : prev));
       }
 
       if (y < 100) {
-        setPinned(true);
+        setPinned((prev) => (prev ? prev : true));
         return;
       }
       if (delta > 10) {
-        setPinned(false);
+        setPinned((prev) => (prev ? false : prev));
       } else if (delta < -6) {
-        setPinned(true);
+        setPinned((prev) => (prev ? prev : true));
       }
     };
 
-    onScroll();
+    const onScroll = () => {
+      if (rafId !== 0) return;
+      rafId = window.requestAnimationFrame(updateFromScroll);
+    };
+
+    updateFromScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (rafId !== 0) window.cancelAnimationFrame(rafId);
+    };
   }, [adaptiveContrast, pathname]);
 
   const surfaceClasses = isOverLightSurface
@@ -76,8 +94,8 @@ export function ThorgalHeader({
       <motion.header
         initial={prefersReduced ? { y: 0 } : { y: -88 }}
         animate={{ y: pinned ? 0 : -92 }}
-        transition={{ duration: prefersReduced ? 0 : 0.3, ease: "easeOut" }}
-        className={`fixed inset-x-0 top-0 z-50 px-4 py-3.5 transition-colors duration-300 sm:px-6 ${surfaceClasses}`}
+        transition={{ duration: prefersReduced ? 0 : 0.42, ease: [0.16, 1, 0.3, 1] }}
+        className={`fixed inset-x-0 top-0 z-50 px-4 py-3.5 transition-[background-color,color,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform sm:px-6 ${surfaceClasses}`}
       >
         <div className="grid h-12 w-full grid-cols-3 items-center justify-between lg:grid-cols-[8px_1fr_57px_auto_57px_1fr_8px]">
           {/* Left outer rounded bracket */}

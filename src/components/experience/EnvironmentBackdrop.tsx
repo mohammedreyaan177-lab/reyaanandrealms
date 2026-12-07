@@ -18,16 +18,18 @@ export function EnvironmentBackdrop({
       aria-hidden="true"
       className={`pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#0C1014] ${className}`}
     >
-      <Image
-        src={asset.src}
-        alt={asset.alt}
-        fill
-        priority={priority}
-        quality={88}
-        sizes="100vw"
-        style={getResponsiveImageStyle(asset)}
-        className="realm-bg-image object-cover transition-transform duration-1000 ease-out"
-      />
+      <div className="animate-env-breathe absolute inset-0">
+        <Image
+          src={asset.src}
+          alt={asset.alt}
+          fill
+          priority={priority}
+          quality={95}
+          sizes="100vw"
+          style={getResponsiveImageStyle(asset)}
+          className="realm-bg-image object-cover transition-transform duration-1000 ease-out"
+        />
+      </div>
       {/* Calibrated directional scrim per realm, never a uniform heavy wash */}
       <div className={`absolute inset-0 ${getOverlayGradient(asset.overlayStrength)}`} />
       {/* Subtle top vignette for header legibility */}

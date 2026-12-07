@@ -87,7 +87,7 @@ export function UniverseHud({
           onClick={onResetUniverse}
           aria-label="REYAAN Core — Return to complete universe"
           style={{ opacity: 0, left: 0, top: 0 }}
-          className="absolute cursor-pointer rounded-sm border border-[#D6BD8A]/55 bg-[#151B20]/88 px-2.5 py-0.5 font-display text-[10px] font-bold tracking-[0.2em] text-[#F3F0E8] uppercase shadow-[0_6px_18px_rgba(0,0,0,0.45)] backdrop-blur-xs transition-colors hover:border-[#E8D7AF] hover:text-[#E8D7AF] focus-visible:outline-2 focus-visible:outline-[#E8D7AF] sm:px-3 sm:py-1 sm:text-[11px]"
+          className="absolute cursor-pointer rounded-sm border border-[#D6BD8A]/55 bg-[#151B20]/94 px-2.5 py-0.5 font-display text-[10px] font-bold tracking-[0.2em] text-[#F3F0E8] uppercase shadow-[0_6px_18px_rgba(0,0,0,0.45)] transition-colors will-change-transform hover:border-[#E8D7AF] hover:text-[#E8D7AF] focus-visible:outline-2 focus-visible:outline-[#E8D7AF] sm:px-3 sm:py-1 sm:text-[11px]"
         >
           REYAAN
         </button>
@@ -108,13 +108,13 @@ export function UniverseHud({
               onMouseLeave={() => onHoverCategory(null)}
               aria-label={`Focus ${cluster.category} orbital cluster (${cluster.satellites.length} technologies)`}
               style={{ opacity: 0, left: 0, top: 0 }}
-              className="group absolute flex cursor-pointer flex-col items-center focus-visible:outline-none"
+              className="group absolute flex cursor-pointer flex-col items-center will-change-transform focus-visible:outline-none"
             >
               <span
-                className={`inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 font-mono text-[8.5px] font-bold tracking-[0.06em] whitespace-nowrap uppercase shadow-[0_4px_14px_rgba(0,0,0,0.5)] backdrop-blur-xs transition-colors group-focus-visible:outline-2 group-focus-visible:outline-[#E8D7AF] sm:gap-1.5 sm:px-2.5 sm:text-[10px] sm:tracking-[0.12em] ${
+                className={`inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 font-mono text-[8.5px] font-bold tracking-[0.06em] whitespace-nowrap uppercase shadow-[0_4px_14px_rgba(0,0,0,0.5)] transition-colors group-focus-visible:outline-2 group-focus-visible:outline-[#E8D7AF] sm:gap-1.5 sm:px-2.5 sm:text-[10px] sm:tracking-[0.12em] ${
                   active
-                    ? "border-[#E8D7AF] bg-[#1C242C]/95 text-[#F3F0E8]"
-                    : "border-[#D6BD8A]/35 bg-[#151B20]/84 text-[#E8D7AF] group-hover:border-[#E8D7AF]/80"
+                    ? "border-[#E8D7AF] bg-[#1C242C]/96 text-[#F3F0E8]"
+                    : "border-[#D6BD8A]/35 bg-[#151B20]/92 text-[#E8D7AF] group-hover:border-[#E8D7AF]/80"
                 }`}
               >
                 <span
@@ -149,10 +149,10 @@ export function UniverseHud({
               onClick={() => onSelectTech(sat)}
               aria-label={`Inspect ${sat.label} in ${sat.categoryName}`}
               style={{ opacity: 0, left: 0, top: 0 }}
-              className={`absolute cursor-pointer rounded-sm border px-1.5 py-0.5 font-sans text-[10px] font-semibold tracking-wide whitespace-nowrap shadow-[0_4px_12px_rgba(0,0,0,0.55)] backdrop-blur-xs transition-colors focus-visible:outline-2 focus-visible:outline-[#E8D7AF] sm:px-2 sm:text-[11px] ${
+              className={`absolute cursor-pointer rounded-sm border px-1.5 py-0.5 font-sans text-[10px] font-semibold tracking-wide whitespace-nowrap shadow-[0_4px_12px_rgba(0,0,0,0.55)] transition-colors will-change-transform focus-visible:outline-2 focus-visible:outline-[#E8D7AF] sm:px-2 sm:text-[11px] ${
                 isSelected || isHovered
-                  ? "border-[#F3F0E8]/85 bg-[#202A33]/95 text-[#F3F0E8]"
-                  : "border-[#D6BD8A]/30 bg-[#151B20]/84 text-[#E8D7AF]"
+                  ? "border-[#F3F0E8]/85 bg-[#202A33]/96 text-[#F3F0E8]"
+                  : "border-[#D6BD8A]/30 bg-[#151B20]/92 text-[#E8D7AF]"
               }`}
             >
               {sat.label}
@@ -338,7 +338,7 @@ export function UniverseHud({
       </div>
 
       {/* Bottom-Right Subtle Spatial Controls Hint */}
-      <div className="pointer-events-none absolute right-4 bottom-4 z-20 hidden rounded-sm border border-[#D6BD8A]/20 bg-[#151B20]/70 px-2.5 py-1 font-mono text-[10px] tracking-[0.12em] text-[#A99469] uppercase backdrop-blur-xs md:block">
+      <div className="pointer-events-none absolute right-4 bottom-4 z-20 hidden rounded-sm border border-[#D6BD8A]/20 bg-[#151B20]/84 px-2.5 py-1 font-mono text-[10px] tracking-[0.12em] text-[#A99469] uppercase md:block">
         Drag to orbit · Click planet or node
       </div>
     </div>

@@ -48,6 +48,8 @@ interface ProjectedItem {
   id: string;
   sx: number;
   sy: number;
+  smoothSx: number;
+  smoothSy: number;
   w: number;
   h: number;
   depth: number;
@@ -55,6 +57,8 @@ interface ProjectedItem {
   opacity: number;
   isSatellite: boolean;
   isClusterLabel: boolean;
+  wasHidden: boolean;
+  lastStyleKey: string;
 }
 
 export function SkillUniverseScene({
@@ -81,6 +85,7 @@ export function SkillUniverseScene({
   const nodeMapRef = useRef<NodeObjectMap>(new Map());
   const isUserOrbitingRef = useRef(false);
   const hasPlayedEntranceRef = useRef(false);
+  const measuredBucketRef = useRef<"sm" | "lg" | null>(null);
 
   const { camera, size, invalidate } = useThree();
 
@@ -184,6 +189,8 @@ export function SkillUniverseScene({
         id: "core::REYAAN",
         sx: 0,
         sy: 0,
+        smoothSx: 0,
+        smoothSy: 0,
         w: 88,
         h: 28,
         depth: 0,
@@ -191,6 +198,8 @@ export function SkillUniverseScene({
         opacity: 1,
         isSatellite: false,
         isClusterLabel: false,
+        wasHidden: false,
+        lastStyleKey: "",
       },
     ];
     layout.clusters.forEach((c) => {
@@ -198,6 +207,8 @@ export function SkillUniverseScene({
         id: `cat::${c.id}`,
         sx: 0,
         sy: 0,
+        smoothSx: 0,
+        smoothSy: 0,
         w: Math.max(80, c.category.length * 6.5 + 24),
         h: 28,
         depth: 0,
@@ -205,12 +216,16 @@ export function SkillUniverseScene({
         opacity: 1,
         isSatellite: false,
         isClusterLabel: true,
+        wasHidden: false,
+        lastStyleKey: "",
       });
       c.satellites.forEach((s) => {
         items.push({
           id: `sat::${s.id}`,
           sx: 0,
           sy: 0,
+          smoothSx: 0,
+          smoothSy: 0,
           w: Math.max(64, s.label.length * 6.2 + 18),
           h: 22,
           depth: 0,
@@ -218,6 +233,8 @@ export function SkillUniverseScene({
           opacity: 0,
           isSatellite: true,
           isClusterLabel: false,
+          wasHidden: true,
+          lastStyleKey: "",
         });
       });
     });
@@ -246,8 +263,8 @@ export function SkillUniverseScene({
       const parallaxAmp = activeCategory === "all" ? 1 : 0.42;
       const targetRotY = state.pointer.x * 0.085 * parallaxAmp;
       const targetRotX = -state.pointer.y * 0.052 * parallaxAmp;
-      root.rotation.y = THREE.MathUtils.damp(root.rotation.y, targetRotY, 3.8, dt);
-      root.rotation.x = THREE.MathUtils.damp(root.rotation.x, targetRotX, 3.8, dt);
+      root.rotation.y = THREE.MathUtils.damp(root.rotation.y, targetRotY, 2.6, dt);
+      root.rotation.x = THREE.MathUtils.damp(root.rotation.x, targetRotX, 2.6, dt);
     }
 
     root.updateMatrixWorld();
@@ -261,15 +278,27 @@ export function SkillUniverseScene({
     let coreScreenX = halfW;
     let coreScreenY = halfH;
 
-    // 1. Batch DOM dimension reads BEFORE writing styles, and project 3D anchors
+    // 1. Measure DOM label widths only when viewport breakpoint changes (0 layout thrash per frame)
+    const bucket: "sm" | "lg" = isNarrow ? "sm" : "lg";
+    const needsMeasure = measuredBucketRef.current !== bucket;
+    if (needsMeasure) {
+      let measuredAll = true;
+      for (let i = 0; i < projectedBuffer.length; i++) {
+        const item = projectedBuffer[i];
+        const el = labelRefs.current[item.id];
+        if (el && el.offsetWidth > 0) {
+          item.w = el.offsetWidth;
+          item.h = el.offsetHeight;
+        } else {
+          measuredAll = false;
+        }
+      }
+      if (measuredAll) measuredBucketRef.current = bucket;
+    }
+
+    // Project 3D anchors into container screen space
     for (let i = 0; i < projectedBuffer.length; i++) {
       const item = projectedBuffer[i];
-      const el = labelRefs.current[item.id];
-      if (el && el.offsetWidth > 0) {
-        item.w = el.offsetWidth;
-        item.h = el.offsetHeight;
-      }
-
       const obj = nodeMapRef.current.get(item.id);
       if (!obj) {
         item.isVisible = false;
@@ -436,15 +465,19 @@ export function SkillUniverseScene({
       }
     }
 
-    // 4. Batch DOM style writes (0 React re-renders)
+    // 4. Batch DOM style writes, skipping unchanged or already-hidden pills
     for (let i = 0; i < projectedBuffer.length; i++) {
       const item = projectedBuffer[i];
       const el = labelRefs.current[item.id];
       if (!el) continue;
 
       if (!item.isVisible || item.opacity <= 0.02) {
-        el.style.opacity = "0";
-        el.style.pointerEvents = "none";
+        if (!item.wasHidden) {
+          el.style.opacity = "0";
+          el.style.pointerEvents = "none";
+          item.wasHidden = true;
+          item.lastStyleKey = "";
+        }
         continue;
       }
 
@@ -459,15 +492,37 @@ export function SkillUniverseScene({
         item.id === "core::REYAAN" ? 30 : topSafeY + item.h,
         Math.max(30, size.height - 10)
       );
+
+      if (item.wasHidden || (item.smoothSx === 0 && item.smoothSy === 0)) {
+        item.smoothSx = clampedX;
+        item.smoothSy = clampedY;
+      } else {
+        item.smoothSx = THREE.MathUtils.damp(item.smoothSx, clampedX, 18, dt);
+        item.smoothSy = THREE.MathUtils.damp(item.smoothSy, clampedY, 18, dt);
+      }
+
       const depthScale =
         item.id === "core::REYAAN"
           ? 1
           : THREE.MathUtils.clamp(1.02 - item.depth * 0.09, 0.9, 1.02);
 
-      el.style.transform = `translate3d(${clampedX.toFixed(1)}px, ${clampedY.toFixed(1)}px, 0) translate(-50%, -100%) scale(${depthScale.toFixed(3)})`;
-      el.style.opacity = item.opacity.toFixed(2);
-      el.style.zIndex = String(Math.max(1, Math.round((1 - item.depth) * 40)));
-      el.style.pointerEvents = "auto";
+      const rx = item.smoothSx.toFixed(1);
+      const ry = item.smoothSy.toFixed(1);
+      const rs = depthScale.toFixed(3);
+      const ro = item.opacity.toFixed(2);
+      const rz = String(Math.max(1, Math.round((1 - item.depth) * 40)));
+      const nextKey = `${rx}|${ry}|${rs}|${ro}|${rz}`;
+
+      if (item.wasHidden) {
+        el.style.pointerEvents = "auto";
+        item.wasHidden = false;
+      }
+      if (item.lastStyleKey !== nextKey) {
+        el.style.transform = `translate3d(${rx}px, ${ry}px, 0) translate(-50%, -100%) scale(${rs})`;
+        el.style.opacity = ro;
+        el.style.zIndex = rz;
+        item.lastStyleKey = nextKey;
+      }
     }
   });
 
@@ -520,7 +575,6 @@ export function SkillUniverseScene({
         position={[7, 9, 8]}
         castShadow={quality === "high"}
         shadow-mapSize={[1024, 1024]}
-        shadow-bias={-0.0004}
       />
       <directionalLight
         color="#7C9CB5"

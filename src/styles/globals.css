@@ -5,7 +5,6 @@
   html {
     background-color: var(--bg-charcoal);
     color: var(--text-silver);
-    scroll-behavior: smooth;
   }
 
   body {
@@ -14,7 +13,10 @@
     font-family: var(--font-sans), system-ui, sans-serif;
     font-variant-numeric: lining-nums tabular-nums;
     overflow-x: hidden;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
   h1, h2, h3, .font-display {
@@ -90,5 +92,36 @@
   }
   50% {
     height: 16px;
+  }
+}
+
+/* Subtle GPU-composited living atmospheric depth & volumetric sheen for 4K realm plates */
+.animate-env-breathe {
+  animation: env-breathe 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-env-sheen {
+  animation: env-sheen 18s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes env-breathe {
+  0%, 100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.022) translate3d(0, -0.4%, 0);
+  }
+}
+
+@keyframes env-sheen {
+  0%, 100% {
+    transform: translate3d(-4%, -2%, 0) scale(1);
+    opacity: 0.1;
+  }
+  50% {
+    transform: translate3d(4%, 2%, 0) scale(1.06);
+    opacity: 0.18;
   }
 }

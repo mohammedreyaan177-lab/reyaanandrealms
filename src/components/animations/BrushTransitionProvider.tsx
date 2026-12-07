@@ -12,6 +12,7 @@ import {
 import { usePathname, useRouter } from "next/navigation";
 import { useReducedMotion } from "framer-motion";
 import { InkBrushWipe } from "@/components/animations/InkBrushWipe";
+import { REALMS } from "@/data/realms";
 import type { RealmId } from "@/types/image";
 
 interface PortalHandoffOptions {
@@ -43,9 +44,18 @@ export function BrushTransitionProvider({ children }: { children: ReactNode }) {
   const prefersReduced = useReducedMotion();
 
   const [phase, setPhase] = useState<"idle" | "covering" | "unveiling">("idle");
-  const [transitionLabel, setTransitionLabel] = useState<string | null>(null);
   const pendingPathRef = useRef<string | null>(null);
   const timerRef = useRef<number | null>(null);
+  const coverDoneRef = useRef(false);
+
+  // Prefetch all realm routes on idle so page swaps behind the brush never stall
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      router.prefetch("/");
+      REALMS.forEach((r) => router.prefetch(r.href));
+    }, 250);
+    return () => window.clearTimeout(id);
+  }, [router]);
 
   const clearTimers = () => {
     if (timerRef.current !== null) {
@@ -54,24 +64,36 @@ export function BrushTransitionProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const forceInstantTop = () => {
+    const html = document.documentElement;
+    html.style.scrollBehavior = "auto";
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    html.scrollTop = 0;
+    document.body.scrollTop = 0;
+  };
+
   const navigateWithBrush = useCallback(
-    (href: string, options?: PortalHandoffOptions) => {
+    (href: string, _options?: PortalHandoffOptions) => {
       if (!href || href === pathname) return;
 
       if (prefersReduced) {
-        router.push(href);
+        forceInstantTop();
+        router.push(href, { scroll: true });
         return;
       }
 
       clearTimers();
-      pendingPathRef.current = href;
-      setTransitionLabel(options?.label ?? null);
+      coverDoneRef.current = false;
+      pendingPathRef.current = href.split("#")[0].split("?")[0];
       setPhase("covering");
 
-      // Wait until jagged ink brush completely covers screen (470ms) before swapping route
+      // Wait until the black ink lines completely cross & seal the screen (390ms),
+      // jump scroll to y=0 invisibly behind solid black, then swap route cleanly.
       timerRef.current = window.setTimeout(() => {
-        router.push(href);
-      }, 470);
+        coverDoneRef.current = true;
+        forceInstantTop();
+        router.push(href, { scroll: false });
+      }, 395);
     },
     [pathname, prefersReduced, router]
   );
@@ -81,14 +103,35 @@ export function BrushTransitionProvider({ children }: { children: ReactNode }) {
       pendingPathRef.current = null;
       clearTimers();
 
-      // Let new route settle at y=0 behind solid black ink, then sweep brush off to unveil
-      timerRef.current = window.setTimeout(() => {
-        setPhase("unveiling");
+      const startUnveil = () => {
+        forceInstantTop();
+        let raf1 = 0;
+        let raf2 = 0;
+        raf1 = window.requestAnimationFrame(() => {
+          forceInstantTop();
+          raf2 = window.requestAnimationFrame(() => {
+            forceInstantTop();
+            setPhase("unveiling");
+            timerRef.current = window.setTimeout(() => {
+              setPhase("idle");
+            }, 460);
+          });
+        });
+        return () => {
+          window.cancelAnimationFrame(raf1);
+          window.cancelAnimationFrame(raf2);
+        };
+      };
+
+      if (coverDoneRef.current) {
+        return startUnveil();
+      } else {
+        // Wait for cover animation to finish sealing screen before unveiling
         timerRef.current = window.setTimeout(() => {
-          setPhase("idle");
-          setTransitionLabel(null);
-        }, 640);
-      }, 110);
+          coverDoneRef.current = true;
+          startUnveil();
+        }, 120);
+      }
     }
   }, [pathname, phase]);
 
@@ -96,12 +139,12 @@ export function BrushTransitionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (phase === "covering") {
       const safety = window.setTimeout(() => {
+        forceInstantTop();
         setPhase("unveiling");
         window.setTimeout(() => {
           setPhase("idle");
-          setTransitionLabel(null);
-        }, 640);
-      }, 2400);
+        }, 480);
+      }, 2200);
       return () => window.clearTimeout(safety);
     }
   }, [phase]);
@@ -115,23 +158,7 @@ export function BrushTransitionProvider({ children }: { children: ReactNode }) {
     >
       {children}
 
-      {phase !== "idle" && (
-        <>
-          <InkBrushWipe phase={phase} />
-          {transitionLabel && (
-            <div
-              aria-hidden="true"
-              className={`pointer-events-none fixed inset-0 z-[9996] flex items-center justify-center transition-opacity duration-300 ${
-                phase === "covering" ? "opacity-100" : "opacity-0"
-              }`}
-            >
-              <span className="font-display text-xs font-bold tracking-[0.32em] text-[#b8a88a] uppercase">
-                {transitionLabel}
-              </span>
-            </div>
-          )}
-        </>
-      )}
+      {phase !== "idle" && <InkBrushWipe phase={phase} />}
     </BrushTransitionContext.Provider>
   );
 }

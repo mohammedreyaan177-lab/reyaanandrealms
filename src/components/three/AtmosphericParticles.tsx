@@ -48,12 +48,25 @@ function ParticleField({ color, count = 90 }: ParticleFieldProps) {
   );
 }
 
-export function AtmosphericParticles({ color = "#C99D5A" }: { color?: string }) {
+export function AtmosphericParticles({
+  color = "#C99D5A",
+  active = true,
+}: {
+  color?: string;
+  active?: boolean;
+}) {
   const [canRenderWebGL, setCanRenderWebGL] = useState(false);
+  const [tabHidden, setTabHidden] = useState(false);
 
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reducedMotion) return;
+
+    const onVisibilityChange = () => {
+      setTabHidden(document.hidden);
+    };
+    setTabHidden(document.hidden);
+    document.addEventListener("visibilitychange", onVisibilityChange);
 
     try {
       const canvas = document.createElement("canvas");
@@ -62,18 +75,27 @@ export function AtmosphericParticles({ color = "#C99D5A" }: { color?: string }) 
     } catch {
       setCanRenderWebGL(false);
     }
+
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
   }, []);
 
   if (!canRenderWebGL) return null;
 
+  const isRunning = active && !tabHidden;
+
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-10 opacity-70"
+      className={`pointer-events-none fixed inset-0 z-10 transition-opacity duration-300 ${
+        isRunning ? "opacity-70" : "opacity-0"
+      }`}
     >
       <Canvas
         camera={{ position: [0, 0, 5], fov: 50 }}
-        dpr={[1, 1.5]}
+        dpr={[1, 1.25]}
+        frameloop={isRunning ? "always" : "never"}
         gl={{ alpha: true, antialias: false, powerPreference: "low-power" }}
       >
         <ParticleField color={color} />

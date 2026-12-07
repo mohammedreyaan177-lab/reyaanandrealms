@@ -6,7 +6,10 @@ import { PROJECTS } from "@/data/projects";
 import type { ProjectItem } from "@/types/realm";
 import { DiamondMark } from "@/components/ui/Ornaments";
 import { TiltCoverCard } from "@/components/thorgal/TiltCoverCard";
-import { PreviewSheetModal } from "@/components/thorgal/PreviewSheetModal";
+import {
+  PreviewSheetModal,
+  type ModalOriginRect,
+} from "@/components/thorgal/PreviewSheetModal";
 import { ProjectCoverArt } from "@/components/thorgal/ProjectCoverArt";
 
 const CATEGORIES: { id: "all" | ProjectItem["category"]; label: string }[] = [
@@ -23,9 +26,10 @@ const CATEGORIES: { id: "all" | ProjectItem["category"]; label: string }[] = [
  */
 export function ArchivesExplorer() {
   const [filter, setFilter] = useState<"all" | ProjectItem["category"]>("all");
-  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(
-    null
-  );
+  const [selectedState, setSelectedState] = useState<{
+    project: ProjectItem;
+    originRect: ModalOriginRect | null;
+  } | null>(null);
 
   const visibleProjects =
     filter === "all"
@@ -84,11 +88,22 @@ export function ArchivesExplorer() {
               badge={project.index}
               title={project.title}
               subtitle={project.kind}
+              isOpened={selectedState?.project.id === project.id}
               customArtwork={
                 <ProjectCoverArt projectId={project.id} variant="card" />
               }
               ctaLabel="Open Chapter"
-              onClick={() => setSelectedProject(project)}
+              onInspectRect={(rect) =>
+                setSelectedState({
+                  project,
+                  originRect: {
+                    left: rect.left,
+                    top: rect.top,
+                    width: rect.width,
+                    height: rect.height,
+                  },
+                })
+              }
             />
             {project.liveUrl && (
               <a
@@ -107,8 +122,9 @@ export function ArchivesExplorer() {
       </div>
 
       <PreviewSheetModal
-        project={selectedProject}
-        onClose={() => setSelectedProject(null)}
+        project={selectedState?.project ?? null}
+        originRect={selectedState?.originRect ?? null}
+        onClose={() => setSelectedState(null)}
       />
     </div>
   );

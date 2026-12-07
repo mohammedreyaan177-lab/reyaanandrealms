@@ -96,11 +96,11 @@ export function PortalLoader() {
             <div className="relative h-20 w-1 grow bg-white/80">
               <div
                 style={{ transform: `scaleY(${progress / 100})` }}
-                className="absolute inset-0 origin-top bg-[#b8a88a] transition-transform duration-200 ease-out"
+                className="absolute inset-0 origin-top bg-[#b8a88a] transition-transform duration-150 ease-out will-change-transform"
               />
               <span
-                style={{ top: `${Math.min(86, progress * 0.86)}%` }}
-                className="absolute left-3 font-sans text-xs font-bold text-[#9e8b6e] tabular-nums transition-all duration-200"
+                style={{ transform: `translate3d(0, ${Math.min(68, progress * 0.68)}px, 0)` }}
+                className="absolute top-0 left-3 font-sans text-xs font-bold text-[#9e8b6e] tabular-nums transition-transform duration-150 ease-out will-change-transform"
               >
                 {progress}
               </span>
@@ -146,11 +146,11 @@ export function PortalLoader() {
             <div className="relative h-20 w-1 grow bg-white/80">
               <div
                 style={{ transform: `scaleY(${progress / 100})` }}
-                className="absolute inset-0 origin-bottom bg-[#b8a88a] transition-transform duration-200 ease-out"
+                className="absolute inset-0 origin-bottom bg-[#b8a88a] transition-transform duration-150 ease-out will-change-transform"
               />
               <span
-                style={{ bottom: `${Math.min(86, progress * 0.86)}%` }}
-                className="absolute left-3 font-sans text-xs font-bold text-[#9e8b6e] tabular-nums transition-all duration-200"
+                style={{ transform: `translate3d(0, ${-Math.min(68, progress * 0.68)}px, 0)` }}
+                className="absolute bottom-0 left-3 font-sans text-xs font-bold text-[#9e8b6e] tabular-nums transition-transform duration-150 ease-out will-change-transform"
               >
                 {progress}
               </span>

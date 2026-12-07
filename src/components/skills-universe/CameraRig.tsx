@@ -125,7 +125,7 @@ export function CameraRig({
     };
 
     const tl = gsap.timeline({
-      defaults: { duration: 1.05, ease: "power3.inOut" },
+      defaults: { duration: 1.28, ease: "expo.inOut" },
       onUpdate: () => {
         camera.position.set(camProxy.x, camProxy.y, camProxy.z);
         controls.target.set(targetProxy.x, targetProxy.y, targetProxy.z);
@@ -196,8 +196,8 @@ export function CameraRig({
       x: dest.x,
       y: dest.y,
       z: dest.z,
-      duration: 0.45,
-      ease: "power2.out",
+      duration: 0.62,
+      ease: "power3.out",
     });
     tweenRef.current = tl;
 
@@ -211,10 +211,10 @@ export function CameraRig({
       ref={controlsRef}
       makeDefault
       enableDamping
-      dampingFactor={0.075}
+      dampingFactor={0.052}
       enablePan={false}
       enableZoom={false}
-      rotateSpeed={0.68}
+      rotateSpeed={0.62}
       minDistance={3.2}
       maxDistance={72}
       minPolarAngle={Math.PI * 0.14}

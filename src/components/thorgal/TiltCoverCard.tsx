@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import Image from "next/image";
 import { DiamondMark } from "@/components/ui/Ornaments";
 
@@ -13,14 +13,16 @@ interface TiltCoverCardProps {
   customArtwork?: ReactNode;
   ctaLabel?: string;
   variant?: "album" | "character";
+  isOpened?: boolean;
   onClick?: () => void;
+  onInspectRect?: (rect: DOMRect) => void;
 }
 
 /**
  * Exact 3D-tilt cover card adapted from thorgal.com's c-carousel & c-listing-albums / personnages:
- * - Pointer-tracked 3D perspective tilt (perspective 500px, maxTilt 12deg, scale 1.06 on hover)
+ * - Zero-re-render rAF GPU pointer-tracked 3D perspective tilt
  * - "album" variant: aspect-[270/400] with rising diamond CTA + title/subtitle below
- * - "character" variant: aspect-[270/370] with double inset frame borders (before:mx-3.5/my-5 & after:mx-5/my-3.5)
+ * - "character" variant: aspect-[270/370] with double inset frame borders
  */
 export function TiltCoverCard({
   title,
@@ -31,27 +33,93 @@ export function TiltCoverCard({
   customArtwork,
   ctaLabel = "Inspect",
   variant = "album",
+  isOpened = false,
   onClick,
+  onInspectRect,
 }: TiltCoverCardProps) {
   const cardRef = useRef<HTMLButtonElement>(null);
-  const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0, z: 0 });
+  const rectRef = useRef<DOMRect | null>(null);
+  const rafRef = useRef(0);
+  const currentRef = useRef({ rx: 0, ry: 0, z: 0, scale: 1 });
+  const targetRef = useRef({ rx: 0, ry: 0, z: 0, scale: 1 });
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
+
+  const scheduleApply = () => {
+    if (rafRef.current) return;
+    const step = () => {
+      const el = cardRef.current;
+      if (!el) {
+        rafRef.current = 0;
+        return;
+      }
+      const c = currentRef.current;
+      const t = targetRef.current;
+      const factor = 0.16;
+      c.rx += (t.rx - c.rx) * factor;
+      c.ry += (t.ry - c.ry) * factor;
+      c.z += (t.z - c.z) * factor;
+      c.scale += (t.scale - c.scale) * factor;
+
+      const done =
+        Math.abs(t.rx - c.rx) < 0.02 &&
+        Math.abs(t.ry - c.ry) < 0.02 &&
+        Math.abs(t.z - c.z) < 0.02 &&
+        Math.abs(t.scale - c.scale) < 0.0005;
+
+      if (done) {
+        c.rx = t.rx;
+        c.ry = t.ry;
+        c.z = t.z;
+        c.scale = t.scale;
+        el.style.transform = `perspective(560px) rotateX(${c.rx.toFixed(2)}deg) rotateY(${c.ry.toFixed(2)}deg) translateZ(${c.z.toFixed(2)}px) scale(${c.scale.toFixed(4)})`;
+        rafRef.current = 0;
+        return;
+      }
+
+      el.style.transform = `perspective(560px) rotateX(${c.rx.toFixed(2)}deg) rotateY(${c.ry.toFixed(2)}deg) translateZ(${c.z.toFixed(2)}px) scale(${c.scale.toFixed(4)})`;
+      rafRef.current = window.requestAnimationFrame(step);
+    };
+    rafRef.current = window.requestAnimationFrame(step);
+  };
+
+  const handlePointerEnter = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.pointerType !== "mouse" || !cardRef.current) return;
+    rectRef.current = cardRef.current.getBoundingClientRect();
+  };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
     if (e.pointerType !== "mouse" || !cardRef.current) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const rect = cardRef.current.getBoundingClientRect();
+    const rect = rectRef.current ?? cardRef.current.getBoundingClientRect();
+    rectRef.current = rect;
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
     const maxTilt = 11;
-    setTilt({
-      rotateX: maxTilt * (0.5 - y / rect.height),
-      rotateY: maxTilt * (x / rect.width - 0.5),
+    targetRef.current = {
+      rx: maxTilt * (0.5 - y / rect.height),
+      ry: maxTilt * (x / rect.width - 0.5),
       z: -8,
-    });
+      scale: 1.045,
+    };
+    scheduleApply();
   };
 
   const handlePointerLeave = () => {
-    setTilt({ rotateX: 0, rotateY: 0, z: 0 });
+    rectRef.current = null;
+    targetRef.current = { rx: 0, ry: 0, z: 0, scale: 1 };
+    scheduleApply();
+  };
+
+  const handleClick = () => {
+    if (cardRef.current && onInspectRect) {
+      onInspectRect(cardRef.current.getBoundingClientRect());
+    }
+    onClick?.();
   };
 
   if (variant === "character") {
@@ -59,13 +127,13 @@ export function TiltCoverCard({
       <button
         ref={cardRef}
         type="button"
-        onClick={onClick}
+        onClick={handleClick}
+        onPointerEnter={handlePointerEnter}
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
-        style={{
-          transform: `perspective(500px) rotateX(${tilt.rotateX}deg) rotateY(${tilt.rotateY}deg) translateZ(${tilt.z}px)`,
-        }}
-        className="group relative flex aspect-[270/370] w-full cursor-pointer flex-col overflow-hidden rounded-xl bg-[#1B242C] text-center transition-transform duration-300 ease-out hover:z-20 hover:scale-[1.05] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c99d5a]"
+        className={`group relative flex aspect-[270/370] w-full cursor-pointer flex-col overflow-hidden rounded-xl bg-[#1B242C] text-center transition-opacity duration-200 will-change-transform hover:z-20 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c99d5a] ${
+          isOpened ? "opacity-0" : "opacity-100"
+        }`}
       >
         {/* Double inset frame borders matching thorgal.com personnages cards */}
         <span
@@ -85,6 +153,7 @@ export function TiltCoverCard({
               src={imageSrc}
               alt={imageAlt || title}
               fill
+              quality={90}
               sizes="(max-width: 768px) 80vw, 25vw"
               className="object-cover select-none"
             />
@@ -120,13 +189,13 @@ export function TiltCoverCard({
     <button
       ref={cardRef}
       type="button"
-      onClick={onClick}
+      onClick={handleClick}
+      onPointerEnter={handlePointerEnter}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      style={{
-        transform: `perspective(500px) rotateX(${tilt.rotateX}deg) rotateY(${tilt.rotateY}deg) translateZ(${tilt.z}px)`,
-      }}
-      className="group relative flex w-full cursor-pointer flex-col text-center transition-transform duration-300 ease-out hover:z-20 hover:scale-[1.05] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c99d5a]"
+      className={`group relative flex w-full cursor-pointer flex-col text-center transition-opacity duration-200 will-change-transform hover:z-20 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c99d5a] ${
+        isOpened ? "opacity-0" : "opacity-100"
+      }`}
     >
       <div className="relative grid aspect-[270/400] w-full overflow-hidden rounded-xl bg-[#1B242C] shadow-lg">
         {customArtwork ? (
@@ -137,6 +206,7 @@ export function TiltCoverCard({
               src={imageSrc}
               alt={imageAlt || title}
               fill
+              quality={90}
               sizes="(max-width: 768px) 80vw, 25vw"
               className="object-cover select-none"
             />

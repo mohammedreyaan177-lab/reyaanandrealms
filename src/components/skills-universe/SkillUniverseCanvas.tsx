@@ -128,6 +128,7 @@ export function SkillUniverseCanvas({
   const [reducedMotion, setReducedMotion] = useState(false);
   const [quality, setQuality] = useState<RenderQuality>("high");
   const [isInView, setIsInView] = useState(true);
+  const [tabHidden, setTabHidden] = useState(false);
 
   const [hoveredCategory, setHoveredCategory] = useState<string | null>(null);
   const [hoveredTech, setHoveredTech] = useState<SatelliteConfig | null>(null);
@@ -149,6 +150,10 @@ export function SkillUniverseCanvas({
       setReducedMotion(e.matches);
     motionMq.addEventListener("change", onMotionChange);
 
+    const onVisibilityChange = () => setTabHidden(document.hidden);
+    setTabHidden(document.hidden);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
     try {
       const probe = document.createElement("canvas");
       const gl =
@@ -161,6 +166,7 @@ export function SkillUniverseCanvas({
 
     return () => {
       motionMq.removeEventListener("change", onMotionChange);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   }, []);
 
@@ -254,7 +260,9 @@ export function SkillUniverseCanvas({
           <Canvas
             shadows={quality === "high" ? "soft" : false}
             dpr={quality === "high" ? [1, 2] : [1, 1.25]}
-            frameloop={isInView ? (reducedMotion ? "demand" : "always") : "demand"}
+            frameloop={
+              tabHidden ? "never" : isInView ? (reducedMotion ? "demand" : "always") : "demand"
+            }
             camera={{ position: [0, 11.4, 22.8], fov: 38, near: 0.1, far: 160 }}
             gl={{
               antialias: quality === "high",

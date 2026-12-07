@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 
 export interface LightboxSlide {
@@ -31,6 +32,7 @@ export function RealmLightbox({
   onChangeIndex,
 }: RealmLightboxProps) {
   const [mounted, setMounted] = useState(false);
+  const prefersReduced = useReducedMotion();
 
   useEffect(() => {
     setMounted(true);
@@ -58,16 +60,22 @@ export function RealmLightbox({
     };
   }, [activeIndex, slides.length, onClose, onChangeIndex]);
 
-  if (!mounted || activeIndex === null || !slides[activeIndex]) return null;
-  const current = slides[activeIndex];
+  if (!mounted) return null;
+  const current = activeIndex !== null ? slides[activeIndex] : null;
 
   return createPortal(
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={`Inspecting ${current.title}`}
-      className="fixed inset-0 z-[9998] flex flex-col justify-between bg-[#0C1014]/95 p-4 backdrop-blur-md transition-opacity duration-300 ease-[cubic-bezier(0.4,0,0.22,1)] sm:p-8"
-    >
+    <AnimatePresence>
+      {current && activeIndex !== null && (
+        <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Inspecting ${current.title}`}
+          initial={prefersReduced ? { opacity: 1 } : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={prefersReduced ? { opacity: 0 } : { opacity: 0 }}
+          transition={{ duration: prefersReduced ? 0 : 0.34, ease: [0.16, 1, 0.3, 1] }}
+          className="fixed inset-0 z-[9998] flex flex-col justify-between bg-[#0C1014]/95 p-4 backdrop-blur-md sm:p-8"
+        >
       <div className="flex items-center justify-between">
         <div>
           <p className="font-mono text-xs text-[#C99D5A]">
@@ -87,15 +95,25 @@ export function RealmLightbox({
       </div>
 
       <div className="relative mx-auto my-4 flex w-full max-w-6xl flex-1 items-center justify-center">
-        <div className="relative h-full min-h-[55vh] w-full overflow-hidden rounded-xl border border-white/10 bg-[#1B242C]">
-          <Image
-            src={current.src}
-            alt={current.alt}
-            fill
-            sizes="95vw"
-            className="object-contain"
-          />
-        </div>
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={current.id}
+            initial={prefersReduced ? { opacity: 1 } : { opacity: 0, scale: 0.985 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.99 }}
+            transition={{ duration: prefersReduced ? 0 : 0.36, ease: [0.16, 1, 0.3, 1] }}
+            className="relative h-full min-h-[55vh] w-full overflow-hidden rounded-xl border border-white/10 bg-[#1B242C]"
+          >
+            <Image
+              src={current.src}
+              alt={current.alt}
+              fill
+              quality={95}
+              sizes="95vw"
+              className="object-contain"
+            />
+          </motion.div>
+        </AnimatePresence>
 
         <button
           type="button"
@@ -120,7 +138,9 @@ export function RealmLightbox({
       <p className="mx-auto max-w-2xl text-center text-sm text-[#9AA7B0]">
         {current.caption}
       </p>
-    </div>,
+        </motion.div>
+      )}
+    </AnimatePresence>,
     document.body
   );
 }

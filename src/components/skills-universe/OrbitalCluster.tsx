@@ -126,7 +126,7 @@ export function OrbitalCluster({
       ? cluster.orbitSpeed * 0.14
       : cluster.orbitSpeed;
 
-    speedRef.current = THREE.MathUtils.damp(speedRef.current, targetSpeed, 4.5, dt);
+    speedRef.current = THREE.MathUtils.damp(speedRef.current, targetSpeed, 3.2, dt);
     angleRef.current += dt * speedRef.current;
 
     const bob = reducedMotion
@@ -153,7 +153,7 @@ export function OrbitalCluster({
           : planetReveal * (isSelected ? 1.24 : isHovered ? 1.18 : isDimmed ? 0.86 : 1.0);
       scaleRef.current = reducedMotion
         ? targetScale
-        : THREE.MathUtils.damp(scaleRef.current, targetScale, 8, dt);
+        : THREE.MathUtils.damp(scaleRef.current, targetScale, 6.5, dt);
       planetBodyRef.current.scale.setScalar(Math.max(0.001, scaleRef.current));
       if (!reducedMotion) {
         planetBodyRef.current.rotation.y += dt * 0.16;

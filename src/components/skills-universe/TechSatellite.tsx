@@ -89,7 +89,7 @@ export function TechSatellite({
       ? satellite.orbitSpeed * 0.12
       : satellite.orbitSpeed;
 
-    speedRef.current = THREE.MathUtils.damp(speedRef.current, targetSpeed, 4, dt);
+    speedRef.current = THREE.MathUtils.damp(speedRef.current, targetSpeed, 3.2, dt);
     angleRef.current += dt * speedRef.current;
 
     const bob = reducedMotion
@@ -113,7 +113,7 @@ export function TechSatellite({
           : reveal * (isSelected ? 1.42 : isHovered ? 1.32 : isClusterActive ? 1.12 : 1.0);
       scaleRef.current = reducedMotion
         ? targetScale
-        : THREE.MathUtils.damp(scaleRef.current, targetScale, 8, dt);
+        : THREE.MathUtils.damp(scaleRef.current, targetScale, 6.5, dt);
       groupRef.current.scale.setScalar(Math.max(0.001, scaleRef.current));
     }
 
@@ -162,12 +162,15 @@ export function TechSatellite({
       const ringTarget = highlighted ? 1 : 0.001;
       const s = reducedMotion
         ? ringTarget
-        : THREE.MathUtils.damp(haloRingRef.current.scale.x, ringTarget, 9, dt);
+        : THREE.MathUtils.damp(haloRingRef.current.scale.x, ringTarget, 7, dt);
       haloRingRef.current.scale.setScalar(Math.max(0.001, s));
       if (!reducedMotion) {
         haloRingRef.current.rotation.z += dt * 0.9;
       }
-      haloRingMatRef.current.opacity = highlighted ? (isSelected ? 0.92 : 0.72) : 0;
+      const targetRingOp = highlighted ? (isSelected ? 0.92 : 0.72) : 0;
+      haloRingMatRef.current.opacity = reducedMotion
+        ? targetRingOp
+        : THREE.MathUtils.damp(haloRingMatRef.current.opacity, targetRingOp, 7, dt);
     }
 
     if (glowSpriteRef.current) {

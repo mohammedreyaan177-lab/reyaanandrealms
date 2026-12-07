@@ -59,7 +59,7 @@ export function HamburgerDrawer({
       <div
         id="menu-overlay"
         onClick={onClose}
-        className={`fixed inset-0 z-40 bg-black/65 transition-opacity duration-700 ease-in-out motion-reduce:duration-0 ${
+        className={`fixed inset-0 z-40 bg-black/65 transition-opacity duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:duration-0 ${
           open ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
         }`}
       />
@@ -70,7 +70,7 @@ export function HamburgerDrawer({
         role="dialog"
         aria-modal="true"
         aria-label="Realms Navigation Drawer"
-        className={`fixed top-0 left-0 z-50 flex h-dvh w-full max-w-full flex-col justify-between overflow-x-hidden overflow-y-auto bg-[#1A1A1A] px-7 py-8 text-[#efeeed] transition-transform duration-700 ease-in-out motion-reduce:duration-0 sm:px-12 md:max-w-[580px] md:rounded-tr-lg md:rounded-br-lg ${
+        className={`fixed top-0 left-0 z-50 flex h-dvh w-full max-w-full flex-col justify-between overflow-x-hidden overflow-y-auto bg-[#1A1A1A] px-7 py-8 text-[#efeeed] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform motion-reduce:duration-0 sm:px-12 md:max-w-[580px] md:rounded-tr-lg md:rounded-br-lg ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -149,10 +149,10 @@ export function HamburgerDrawer({
                                 key={cIdx}
                                 style={{
                                   transitionDelay: open
-                                    ? `${(wordStart + cIdx) * 30}ms`
+                                    ? `${(wordStart + cIdx) * 24}ms`
                                     : "0ms",
                                 }}
-                                className={`inline-block transition-transform duration-700 ease-out motion-reduce:duration-0 motion-reduce:delay-0 ${
+                                className={`inline-block transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:duration-0 motion-reduce:delay-0 ${
                                   open ? "translate-y-0" : "translate-y-full"
                                 }`}
                               >

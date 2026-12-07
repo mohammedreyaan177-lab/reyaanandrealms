@@ -20,7 +20,7 @@ export function SwordSectionDivider({ className = "" }: { className?: string }) 
         initial={prefersReduced ? { scaleY: 1 } : { scaleY: 0 }}
         whileInView={{ scaleY: 1 }}
         viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.95, ease: [0.16, 1, 0.3, 1] }}
         className="mt-2 h-full min-h-[80px] w-px grow origin-top bg-gradient-to-b from-[#22201d]/35 via-[#b8a88a]/60 to-transparent"
       />
     </div>

@@ -28,19 +28,32 @@ export function AnchorNav({
 
   useEffect(() => {
     if (!adaptiveContrast) return;
-    const onScroll = () => {
-      const heroEl = document.querySelector("[data-door-header]");
-      const footerEl = document.querySelector("[data-door-footer]");
+    const heroEl = document.querySelector("[data-door-header]");
+    const footerEl = document.querySelector("[data-door-footer]");
+    let rafId = 0;
+
+    const updateContrast = () => {
+      rafId = 0;
       const midY = window.innerHeight * 0.5;
       const heroBottom = heroEl ? heroEl.getBoundingClientRect().bottom : 0;
       const footerTop = footerEl
         ? footerEl.getBoundingClientRect().top
         : Number.POSITIVE_INFINITY;
-      setOverLight(heroBottom < midY && footerTop > midY);
+      const next = heroBottom < midY && footerTop > midY;
+      setOverLight((prev) => (prev === next ? prev : next));
     };
-    onScroll();
+
+    const onScroll = () => {
+      if (rafId !== 0) return;
+      rafId = window.requestAnimationFrame(updateContrast);
+    };
+
+    updateContrast();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (rafId !== 0) window.cancelAnimationFrame(rafId);
+    };
   }, [adaptiveContrast]);
 
   const items = includeThreshold
@@ -110,7 +123,7 @@ export function AnchorNav({
                 <span
                   key={cIdx}
                   style={{ transitionDelay: `${cIdx * 10}ms` }}
-                  className={`inline-block transition-transform duration-300 ease-in-out motion-reduce:duration-0 motion-reduce:delay-0 ${
+                  className={`inline-block transition-transform duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:duration-0 motion-reduce:delay-0 ${
                     isVisible
                       ? `translate-y-0 ${labelColor}`
                       : "translate-y-full text-[#9AA7B0]"

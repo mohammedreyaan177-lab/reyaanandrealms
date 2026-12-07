@@ -49,8 +49,9 @@ export function CreativeGallery() {
               src={slide.src}
               alt={slide.alt}
               fill
+              quality={90}
               sizes="(max-width: 768px) 100vw, 33vw"
-              className="object-cover transition-transform duration-700 group-hover:scale-105"
+              className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform group-hover:scale-105"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#0C1014]/90 via-[#0C1014]/20 to-transparent" />
             <div className="absolute inset-x-0 bottom-0 flex items-center justify-between p-4">

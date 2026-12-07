@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { X, ArrowUpRight, Code2 } from "lucide-react";
 import type { ProjectItem } from "@/types/realm";
 import { PROFILE } from "@/data/profile";
@@ -10,25 +11,42 @@ import { DiamondMark } from "@/components/ui/Ornaments";
 import { ThorgalBadge } from "@/components/ui/ThorgalBadge";
 import { ProjectCoverArt } from "@/components/thorgal/ProjectCoverArt";
 
+export interface ModalOriginRect {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
 interface PreviewSheetModalProps {
   project: ProjectItem | null;
+  originRect?: ModalOriginRect | null;
   onClose: () => void;
 }
 
 /**
- * Detail inspection sheet adapted from thorgal.com's c-preview-sheet.
- * Uses pointer-events-none on decorative cover/gradient layers and z-20 on
- * interactive overlay controls so "Open Live" links always receive clicks cleanly.
+ * Detail inspection sheet adapted from thorgal.com's c-preview-sheet:
+ * - Preserves exact modal aesthetic & layout while performing a 3D card turn-up / flip
+ *   directly from the clicked project card when originRect is supplied.
+ * - Uses pointer-events-none on decorative cover/gradient layers and z-20 on
+ *   interactive overlay controls so "Open Live" links always receive clicks cleanly.
  */
 export function PreviewSheetModal({
   project,
+  originRect = null,
   onClose,
 }: PreviewSheetModalProps) {
   const [mounted, setMounted] = useState(false);
+  const [flipSettled, setFlipSettled] = useState(false);
+  const prefersReduced = useReducedMotion();
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  useEffect(() => {
+    setFlipSettled(false);
+  }, [project?.id]);
 
   useEffect(() => {
     if (!project) return;
@@ -44,20 +62,138 @@ export function PreviewSheetModal({
     };
   }, [project, onClose]);
 
-  if (!mounted || !project) return null;
+  if (!mounted) return null;
+
+  const getFlipOrigin = () => {
+    if (prefersReduced) {
+      return { x: 0, y: 0, scale: 1, rotateY: 0, rotateX: 0 };
+    }
+    if (!originRect || typeof window === "undefined") {
+      return { x: 0, y: 24, scale: 0.96, rotateY: 0, rotateX: 0 };
+    }
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const cardCx = originRect.left + originRect.width * 0.5;
+    const cardCy = originRect.top + originRect.height * 0.5;
+    const maxDx = vw * 0.24;
+    const maxDy = vh * 0.24;
+    const dx = Math.max(-maxDx, Math.min(maxDx, cardCx - vw * 0.5));
+    const dy = Math.max(-maxDy, Math.min(maxDy, cardCy - vh * 0.5));
+    const startScale = vw < 640 ? 0.56 : 0.46;
+
+    return {
+      x: dx,
+      y: dy,
+      scale: startScale,
+      rotateY: 180,
+      rotateX: 12,
+    };
+  };
+
+  const flipInitial = getFlipOrigin();
 
   return createPortal(
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={`${project.title} details`}
-      className="fixed inset-0 z-[9998] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm sm:p-8"
-      onClick={onClose}
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-lg border border-[#22201d]/25 bg-[#efeeed] text-[#22201d] shadow-2xl"
-      >
+    <AnimatePresence>
+      {project && (
+        <motion.div
+          key={project.id}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${project.title} details`}
+          initial={prefersReduced ? { opacity: 1 } : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={prefersReduced ? { opacity: 0 } : { opacity: 0 }}
+          transition={{ duration: prefersReduced ? 0 : 0.34, ease: [0.16, 1, 0.3, 1] }}
+          style={{ perspective: 1800 }}
+          className="fixed inset-0 z-[9998] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm sm:p-8"
+          onClick={onClose}
+        >
+          <motion.div
+            initial={
+              prefersReduced
+                ? { opacity: 1 }
+                : {
+                    opacity: 0.92,
+                    x: flipInitial.x,
+                    y: flipInitial.y,
+                    scale: flipInitial.scale,
+                    rotateY: flipInitial.rotateY,
+                    rotateX: flipInitial.rotateX,
+                  }
+            }
+            animate={{
+              opacity: 1,
+              x: 0,
+              y: 0,
+              scale: 1,
+              rotateY: 0,
+              rotateX: 0,
+            }}
+            exit={
+              prefersReduced
+                ? { opacity: 0 }
+                : {
+                    opacity: 0,
+                    y: 22,
+                    scale: 0.92,
+                    rotateX: -10,
+                    transition: { duration: 0.28, ease: [0.4, 0, 0.2, 1] },
+                  }
+            }
+            transition={{
+              duration: prefersReduced ? 0 : 0.78,
+              ease: [0.16, 1, 0.3, 1],
+            }}
+            onAnimationComplete={() => {
+              if (project) setFlipSettled(true);
+            }}
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              transformStyle: flipSettled ? "flat" : "preserve-3d",
+            }}
+            className="relative w-full max-w-4xl will-change-transform"
+          >
+            {/* Back Face of Flipping Card (exact dark Nordic cover visible at start of turn-up) */}
+            {!prefersReduced && !flipSettled && originRect && (
+              <div
+                aria-hidden="true"
+                style={{
+                  transform: "rotateY(180deg)",
+                  backfaceVisibility: "hidden",
+                }}
+                className="pointer-events-none absolute inset-0 overflow-hidden rounded-lg border border-[#C99D5A]/45 bg-[#1B242C] shadow-[0_28px_80px_rgba(0,0,0,0.8)]"
+              >
+                <div className="absolute inset-0">
+                  <ProjectCoverArt projectId={project.id} variant="banner" />
+                </div>
+                <div className="absolute inset-0 bg-gradient-to-t from-[#080C10]/95 via-[#080C10]/45 to-[#080C10]/25" />
+                <div className="relative z-10 flex h-full flex-col items-center justify-between p-8 text-center text-[#efeeed]">
+                  <div className="flex w-full items-center justify-between font-mono text-xs tracking-[0.2em] text-[#b8a88a] uppercase">
+                    <span>{project.index}</span>
+                    <DiamondMark className="h-3 w-3" />
+                  </div>
+                  <div className="my-auto">
+                    <p className="font-mono text-xs tracking-[0.22em] text-[#b8a88a] uppercase">
+                      {project.kind}
+                    </p>
+                    <h3 className="mt-2 font-display text-3xl font-bold tracking-wide uppercase sm:text-5xl">
+                      {project.title}
+                    </h3>
+                  </div>
+                  <span className="font-mono text-[11px] tracking-[0.22em] text-[#b8a88a]/85 uppercase">
+                    Opening Chapter…
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {/* Front Face (Exact Project Details Modal Sheet) */}
+            <div
+              style={{
+                backfaceVisibility: flipSettled ? "visible" : "hidden",
+              }}
+              className="relative max-h-[90vh] w-full overflow-y-auto rounded-lg border border-[#22201d]/25 bg-[#efeeed] text-[#22201d] shadow-2xl"
+            >
         <div className="relative h-52 w-full overflow-hidden bg-[#0D1318] sm:h-64">
           <div className="pointer-events-none absolute inset-0 z-0">
             <ProjectCoverArt projectId={project.id} variant="banner" />
@@ -191,8 +327,11 @@ export function PreviewSheetModal({
             )}
           </div>
         </div>
-      </div>
-    </div>,
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>,
     document.body
   );
 }

@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 
 interface ScrollToExploreProps {
@@ -11,7 +10,7 @@ interface ScrollToExploreProps {
 
 /**
  * Character-wave prompt adapted from thorgal.com's ScrollToExplore.astro:
- * y: [0, -6, 0], duration 0.4s, stagger 0.03s, repeating every 4000ms.
+ * y: [0, -6, 0], duration 0.4s, stagger 0.03s, repeating every ~4s without unmounting nodes.
  */
 export function ScrollToExplore({
   label = "Scroll to explore",
@@ -19,16 +18,6 @@ export function ScrollToExplore({
   onClick,
 }: ScrollToExploreProps) {
   const prefersReduced = useReducedMotion();
-  const [pulseKey, setPulseKey] = useState(0);
-
-  useEffect(() => {
-    if (prefersReduced) return;
-    const id = window.setInterval(() => {
-      setPulseKey((k) => k + 1);
-    }, 4000);
-    return () => window.clearInterval(id);
-  }, [prefersReduced]);
-
   const chars = Array.from(label);
 
   const inner = (
@@ -39,15 +28,17 @@ export function ScrollToExplore({
             <span key={idx}>{char === " " ? "\u00A0" : char}</span>
           ) : (
             <motion.span
-              key={`${pulseKey}-${idx}`}
+              key={idx}
               initial={{ y: 0 }}
               animate={{ y: [0, -6, 0] }}
               transition={{
                 duration: 0.4,
                 ease: "easeInOut",
                 delay: idx * 0.03,
+                repeat: Infinity,
+                repeatDelay: 3.4,
               }}
-              className="inline-block"
+              className="inline-block will-change-transform"
             >
               {char === " " ? "\u00A0" : char}
             </motion.span>
@@ -73,6 +64,15 @@ export function ScrollToExplore({
   return (
     <a
       href={href || "#main"}
+      onClick={(e) => {
+        if (href?.startsWith("#")) {
+          const target = document.querySelector(href);
+          if (target) {
+            e.preventDefault();
+            target.scrollIntoView({ behavior: "smooth" });
+          }
+        }
+      }}
       className="group inline-flex focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c99d5a]"
     >
       {inner}
