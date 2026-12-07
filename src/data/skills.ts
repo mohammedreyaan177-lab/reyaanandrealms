@@ -117,6 +117,133 @@ export const TECH_CONSTELLATION: TechCategory[] = [
   },
 ];
 
+export interface TechDetail {
+  capabilities: string[];
+  role: string;
+}
+
+export const CATEGORY_SUMMARIES: Record<string, string> = {
+  languages: "Core programming languages powering backends, scripts, and UI logic.",
+  backend: "Server architectures, REST contracts, middleware, and access control.",
+  database: "Relational schemas, realtime documents, and cloud asset storage.",
+  automation: "Workflow orchestration, browser scripting, and HTML data extraction.",
+  testing: "API collection verification, HTTP interception, and endpoint debugging.",
+  frontend: "Semantic markup, token-driven styling, and interactive React UIs.",
+  infra: "Tabular data transformation, cloud hosting, and containerized runtimes.",
+  design: "Visual composition, promotional layouts, branding, and motion edits.",
+};
+
+export const TECH_DETAILS: Record<string, TechDetail> = {
+  JavaScript: {
+    capabilities: ["Full-Stack Web Apps", "REST APIs", "Interactive UIs"],
+    role: "Primary language across Express.js backends, React interfaces, and API workflows.",
+  },
+  Python: {
+    capabilities: ["Workflow Automation", "Data Processing", "Django Backends"],
+    role: "Core scripting language for Django services, scraping pipelines, and Pandas transforms.",
+  },
+  Java: {
+    capabilities: ["Core Computer Science", "Object-Oriented Systems"],
+    role: "Object-oriented software engineering foundations and algorithmic problem solving.",
+  },
+  "Express.js": {
+    capabilities: ["REST APIs", "Middleware & Auth", "Server Architecture"],
+    role: "Lightweight Node.js server framework for structured APIs, routing, and auth guards.",
+  },
+  Django: {
+    capabilities: ["Backend Services", "ORM & Admin Systems"],
+    role: "Batteries-included Python web framework for relational models and rapid server delivery.",
+  },
+  "REST APIs": {
+    capabilities: ["Service Integrations", "Client-Server Contracts"],
+    role: "Clean HTTP endpoint design, request validation, pagination, and structured error envelopes.",
+  },
+  Authentication: {
+    capabilities: ["User Accounts", "Session & Token Guards"],
+    role: "Protected routes, session verification, and role-based permission boundaries.",
+  },
+  PostgreSQL: {
+    capabilities: ["Relational Schemas", "Structured Persistence"],
+    role: "Primary relational datastore for normalized tables, constraints, and indexed queries.",
+  },
+  MySQL: {
+    capabilities: ["Relational Data Modeling"],
+    role: "Structured SQL database design for transactional backend applications.",
+  },
+  Firestore: {
+    capabilities: ["Realtime Document Storage"],
+    role: "NoSQL document collections synchronized directly with dynamic client views.",
+  },
+  Supabase: {
+    capabilities: ["Managed Postgres", "Auth & APIs"],
+    role: "Unified managed PostgreSQL, authentication, and instant data APIs.",
+  },
+  "Supabase Storage / Buckets": {
+    capabilities: ["Media & File Asset Buckets"],
+    role: "Structured cloud object buckets for user uploads, media assets, and secure access.",
+  },
+  n8n: {
+    capabilities: ["Multi-Node Orchestration", "25+ Automation Pipelines"],
+    role: "Node-based automation orchestrating webhooks, file flows, and multi-service triggers.",
+  },
+  Selenium: {
+    capabilities: ["Browser Automation", "UI Flow Scripting"],
+    role: "Automated headless browser navigation, form interaction, and workflow testing.",
+  },
+  "Beautiful Soup": {
+    capabilities: ["HTML Parsing", "Structured Web Extraction"],
+    role: "Targeted DOM parsing and extraction pipelines feeding clean downstream datasets.",
+  },
+  "Google Apps Script": {
+    capabilities: ["Workspace Automation", "Sheet & Mail Triggers"],
+    role: "Automated spreadsheet, email, and Google Workspace operational bridges.",
+  },
+  Postman: {
+    capabilities: ["Endpoint Verification", "Collection Testing"],
+    role: "API request authoring, environment variables, and payload validation.",
+  },
+  Requestly: {
+    capabilities: ["HTTP Interception", "API Mocking & Debugging"],
+    role: "Live HTTP rule interception, mock responses, and header/API debugging.",
+  },
+  HTML: {
+    capabilities: ["Semantic Markup", "Accessible Document Structure"],
+    role: "Meaningful document landmarks, metadata, and accessible semantic structure.",
+  },
+  CSS: {
+    capabilities: ["Responsive Layouts", "Design Token Systems"],
+    role: "Responsive grid systems, typography scale, and deliberate visual polish.",
+  },
+  React: {
+    capabilities: ["Component Architectures", "Interactive Interfaces"],
+    role: "Modular client interfaces, stateful flows, and responsive interactive experiences.",
+  },
+  Pandas: {
+    capabilities: ["Tabular Data Cleaning", "Dataset Transformation"],
+    role: "Programmatic cleanup, normalization, and restructuring of extracted datasets.",
+  },
+  AWS: {
+    capabilities: ["Cloud Hosting & Storage"],
+    role: "Cloud deployment infrastructure and scalable storage services.",
+  },
+  Docker: {
+    capabilities: ["Reproducible Containers", "Service Isolation"],
+    role: "Consistent containerized environments across development and deployment.",
+  },
+  Canva: {
+    capabilities: ["Posters, Pamphlets & Branding"],
+    role: "Rapid brand compositions across 100+ posters, pamphlets, and promotional graphics.",
+  },
+  CapCut: {
+    capabilities: ["Video & Motion Edits"],
+    role: "Short-form pacing, rhythmic transitions, and promotional video storytelling.",
+  },
+  "Adobe Express": {
+    capabilities: ["Promotional Graphics & Visuals"],
+    role: "High-contrast typography layouts, campaign cards, and social visual assets.",
+  },
+};
+
 export const SKILL_GROUPS: SkillGroup[] = [
   {
     realm: "bastion",
