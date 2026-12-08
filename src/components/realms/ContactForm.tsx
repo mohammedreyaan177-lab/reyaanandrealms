@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { CheckCircle2, AlertCircle } from "lucide-react";
+import { CheckCircle2, AlertCircle, Mail, Copy, Check } from "lucide-react";
+import { PROFILE } from "@/data/profile";
 import { ThorgalButton } from "@/components/ui/ThorgalButton";
 
 const formSchema = z.object({
@@ -26,10 +27,13 @@ const formSchema = z.object({
 type ContactFormValues = z.infer<typeof formSchema>;
 
 export function ContactForm() {
+  const [copied, setCopied] = useState(false);
   const [status, setStatus] = useState<{
-    type: "idle" | "success" | "error";
+    type: "idle" | "success" | "fallback" | "error";
     reference?: string;
     message?: string;
+    recipient?: string;
+    mailtoUrl?: string;
   }>({ type: "idle" });
 
   const {
@@ -57,22 +61,47 @@ export function ContactForm() {
       if (!res.ok || !data.ok) {
         setStatus({
           type: "error",
-          message: "Unable to send dispatch. Please verify all fields.",
+          message:
+            data.error || "Unable to send dispatch. Please verify all fields.",
+          recipient: data.recipient || PROFILE.email,
+          mailtoUrl: data.mailtoUrl,
         });
         return;
       }
 
-      setStatus({
-        type: "success",
-        reference: data.reference,
-        message: "Your dispatch has crossed the threshold.",
-      });
+      if (data.delivered) {
+        setStatus({
+          type: "success",
+          reference: data.reference,
+          recipient: data.recipient || PROFILE.email,
+          message: `Your dispatch has been sent to ${data.recipient || PROFILE.email}.`,
+        });
+      } else {
+        setStatus({
+          type: "fallback",
+          reference: data.reference,
+          recipient: data.recipient || PROFILE.email,
+          mailtoUrl: data.mailtoUrl,
+          message: `Dispatch prepared for ${data.recipient || PROFILE.email}. Direct server mail transport is not configured on this environment yet — use the button below to complete delivery in your email app.`,
+        });
+      }
       reset();
     } catch {
       setStatus({
         type: "error",
-        message: "Network error while sending dispatch. Please try again.",
+        message: `Network error while sending dispatch. Please email ${PROFILE.email} directly.`,
+        recipient: PROFILE.email,
       });
+    }
+  };
+
+  const handleCopyEmail = async (addr: string) => {
+    try {
+      await navigator.clipboard.writeText(addr);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2200);
+    } catch {
+      // Clipboard API unavailable in restricted contexts
     }
   };
 
@@ -80,8 +109,21 @@ export function ContactForm() {
     <form
       onSubmit={handleSubmit(onSubmit)}
       noValidate
-      className="space-y-6 border border-[#22201d]/15 bg-white/65 p-6 sm:p-8"
+      className="space-y-6 border border-[#22201d]/15 bg-white/65 p-5 sm:p-8"
     >
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#22201d]/12 pb-3 font-mono text-[11px] text-[#474747]">
+        <span className="flex items-center gap-2 tracking-[0.12em] uppercase">
+          <Mail className="h-3.5 w-3.5 text-[#b8a88a]" />
+          Direct Dispatch Destination
+        </span>
+        <a
+          href={`mailto:${PROFILE.email}`}
+          className="font-bold text-[#22201d] underline-offset-4 hover:underline"
+        >
+          {PROFILE.email}
+        </a>
+      </div>
+
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div>
           <label
@@ -96,7 +138,7 @@ export function ContactForm() {
             autoComplete="name"
             {...register("name")}
             placeholder="Your name"
-            className="mt-2 w-full border border-[#22201d]/20 bg-white px-4 py-3 text-sm text-[#22201d] placeholder:text-[#8c8b89] focus:border-[#22201d] focus:outline-none"
+            className="mt-2 w-full border border-[#22201d]/20 bg-white px-4 py-3 text-base text-[#22201d] placeholder:text-[#8c8b89] focus:border-[#22201d] focus:outline-none sm:text-sm"
           />
           {errors.name && (
             <p className="mt-1.5 text-xs font-semibold text-[#9e3f1b]">
@@ -118,7 +160,7 @@ export function ContactForm() {
             autoComplete="email"
             {...register("email")}
             placeholder="you@company.com"
-            className="mt-2 w-full border border-[#22201d]/20 bg-white px-4 py-3 text-sm text-[#22201d] placeholder:text-[#8c8b89] focus:border-[#22201d] focus:outline-none"
+            className="mt-2 w-full border border-[#22201d]/20 bg-white px-4 py-3 text-base text-[#22201d] placeholder:text-[#8c8b89] focus:border-[#22201d] focus:outline-none sm:text-sm"
           />
           {errors.email && (
             <p className="mt-1.5 text-xs font-semibold text-[#9e3f1b]">
@@ -138,7 +180,7 @@ export function ContactForm() {
         <select
           id="contact-realm"
           {...register("realmInterest")}
-          className="mt-2 w-full border border-[#22201d]/20 bg-white px-4 py-3 text-sm text-[#22201d] focus:border-[#22201d] focus:outline-none"
+          className="mt-2 w-full border border-[#22201d]/20 bg-white px-4 py-3 text-base text-[#22201d] focus:border-[#22201d] focus:outline-none sm:text-sm"
         >
           <option value="full-product">Full-Stack Product Architecture</option>
           <option value="backend-architecture">
@@ -166,7 +208,7 @@ export function ContactForm() {
           rows={4}
           {...register("message")}
           placeholder="Describe what you are building, timeline, and goals..."
-          className="mt-2 w-full border border-[#22201d]/20 bg-white px-4 py-3 text-sm text-[#22201d] placeholder:text-[#8c8b89] focus:border-[#22201d] focus:outline-none"
+          className="mt-2 w-full border border-[#22201d]/20 bg-white px-4 py-3 text-base text-[#22201d] placeholder:text-[#8c8b89] focus:border-[#22201d] focus:outline-none sm:text-sm"
         />
         {errors.message && (
           <p className="mt-1.5 text-xs font-semibold text-[#9e3f1b]">
@@ -192,13 +234,73 @@ export function ContactForm() {
         </div>
       )}
 
+      {status.type === "fallback" && (
+        <div
+          role="status"
+          className="space-y-3 border border-[#b8a88a]/70 bg-[#b8a88a]/15 p-4 text-sm text-[#22201d]"
+        >
+          <div className="flex items-start gap-3">
+            <Mail className="mt-0.5 h-5 w-5 shrink-0 text-[#8B6830]" />
+            <div>
+              <p className="font-semibold">{status.message}</p>
+              {status.reference && (
+                <p className="mt-1 font-mono text-xs text-[#474747]">
+                  Dispatch Reference: {status.reference}
+                </p>
+              )}
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2.5 pl-8">
+            {status.mailtoUrl && (
+              <a
+                href={status.mailtoUrl}
+                className="inline-flex min-h-[40px] items-center gap-2 border border-[#22201d] bg-[#22201d] px-4 py-2 font-mono text-xs font-bold tracking-[0.12em] text-[#efeeed] uppercase transition hover:bg-black"
+              >
+                <Mail className="h-3.5 w-3.5" />
+                <span>Send via Email App</span>
+              </a>
+            )}
+            <button
+              type="button"
+              onClick={() => handleCopyEmail(status.recipient || PROFILE.email)}
+              className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 border border-[#22201d]/25 bg-white px-4 py-2 font-mono text-xs font-bold tracking-[0.12em] text-[#22201d] uppercase transition hover:border-[#22201d]"
+            >
+              {copied ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-[#264642]" />
+                  <span>Copied Email</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5" />
+                  <span>Copy {status.recipient || PROFILE.email}</span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      )}
+
       {status.type === "error" && (
         <div
           role="alert"
-          className="flex items-start gap-3 border border-[#9e3f1b]/40 bg-[#9e3f1b]/10 p-4 text-sm text-[#22201d]"
+          className="space-y-2 border border-[#9e3f1b]/40 bg-[#9e3f1b]/10 p-4 text-sm text-[#22201d]"
         >
-          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#9e3f1b]" />
-          <p>{status.message}</p>
+          <div className="flex items-start gap-3">
+            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#9e3f1b]" />
+            <p>{status.message}</p>
+          </div>
+          {status.mailtoUrl && (
+            <div className="pl-8">
+              <a
+                href={status.mailtoUrl}
+                className="inline-flex min-h-[38px] items-center gap-2 border border-[#22201d]/25 bg-white px-3.5 py-1.5 font-mono text-xs font-bold text-[#22201d] uppercase hover:border-[#22201d]"
+              >
+                <Mail className="h-3.5 w-3.5" />
+                <span>Open Email App ({status.recipient || PROFILE.email})</span>
+              </a>
+            </div>
+          )}
         </div>
       )}
 

@@ -4,12 +4,17 @@ import { useEffect, useRef } from "react";
 import { useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
-import gsap from "gsap";
 import * as THREE from "three";
 import {
   computeClusterFocusPose,
   computeOverviewCameraPose,
 } from "./universeLayout";
+import {
+  easeExpoInOut,
+  easePower3Out,
+  runRafTween,
+  type TweenHandle,
+} from "./tween";
 import type { NodeObjectMap } from "./types";
 
 interface CameraRigProps {
@@ -35,7 +40,7 @@ export function CameraRig({
   onUserInteractChange,
 }: CameraRigProps) {
   const controlsRef = useRef<OrbitControlsImpl>(null);
-  const tweenRef = useRef<gsap.core.Timeline | null>(null);
+  const tweenRef = useRef<TweenHandle | null>(null);
   const hasInitializedRef = useRef(false);
   const userHasOrbitedRef = useRef(false);
   const prevCategoryRef = useRef(activeCategory);
@@ -113,37 +118,32 @@ export function CameraRig({
       return;
     }
 
-    const camProxy = {
-      x: camera.position.x,
-      y: camera.position.y,
-      z: camera.position.z,
-    };
-    const targetProxy = {
-      x: controls.target.x,
-      y: controls.target.y,
-      z: controls.target.z,
-    };
+    const startPosX = camera.position.x;
+    const startPosY = camera.position.y;
+    const startPosZ = camera.position.z;
+    const startTargetX = controls.target.x;
+    const startTargetY = controls.target.y;
+    const startTargetZ = controls.target.z;
 
-    const tl = gsap.timeline({
-      defaults: { duration: 1.28, ease: "expo.inOut" },
-      onUpdate: () => {
-        camera.position.set(camProxy.x, camProxy.y, camProxy.z);
-        controls.target.set(targetProxy.x, targetProxy.y, targetProxy.z);
-        controls.update();
-        invalidate();
-      },
+    const handle = runRafTween(1280, easeExpoInOut, (p) => {
+      camera.position.set(
+        startPosX + (destPos.x - startPosX) * p,
+        startPosY + (destPos.y - startPosY) * p,
+        startPosZ + (destPos.z - startPosZ) * p
+      );
+      controls.target.set(
+        startTargetX + (destTarget.x - startTargetX) * p,
+        startTargetY + (destTarget.y - startTargetY) * p,
+        startTargetZ + (destTarget.z - startTargetZ) * p
+      );
+      controls.update();
+      invalidate();
     });
 
-    tl.to(camProxy, { x: destPos.x, y: destPos.y, z: destPos.z }, 0).to(
-      targetProxy,
-      { x: destTarget.x, y: destTarget.y, z: destTarget.z },
-      0
-    );
-
-    tweenRef.current = tl;
+    tweenRef.current = handle;
 
     return () => {
-      tl.kill();
+      handle.kill();
     };
   }, [
     activeCategory,
@@ -180,29 +180,23 @@ export function CameraRig({
       return;
     }
 
-    const camProxy = {
-      x: camera.position.x,
-      y: camera.position.y,
-      z: camera.position.z,
-    };
-    const tl = gsap.timeline({
-      onUpdate: () => {
-        camera.position.set(camProxy.x, camProxy.y, camProxy.z);
-        controls.update();
-        invalidate();
-      },
+    const startPosX = camera.position.x;
+    const startPosY = camera.position.y;
+    const startPosZ = camera.position.z;
+
+    const handle = runRafTween(620, easePower3Out, (p) => {
+      camera.position.set(
+        startPosX + (dest.x - startPosX) * p,
+        startPosY + (dest.y - startPosY) * p,
+        startPosZ + (dest.z - startPosZ) * p
+      );
+      controls.update();
+      invalidate();
     });
-    tl.to(camProxy, {
-      x: dest.x,
-      y: dest.y,
-      z: dest.z,
-      duration: 0.62,
-      ease: "power3.out",
-    });
-    tweenRef.current = tl;
+    tweenRef.current = handle;
 
     return () => {
-      tl.kill();
+      handle.kill();
     };
   }, [zoomCommand, camera, reducedMotion, invalidate]);
 

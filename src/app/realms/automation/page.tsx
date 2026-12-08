@@ -88,11 +88,11 @@ export default function AutomationRealmPage() {
 
         {/* Section 2: Automation Capabilities Matrix (no projects mentioned outside Archives) */}
         <section className="border-t border-[#22201d]/15 pt-16">
-          <div className="border border-[#22201d]/15 bg-white/70 p-7 sm:p-10">
+          <div className="border border-[#22201d]/15 bg-white/70 p-5 sm:p-10">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <ThorgalBadge>Core Automation Practice</ThorgalBadge>
-                <h3 className="mt-3 font-display text-3xl font-bold text-[#22201d]">
+                <h3 className="mt-3 font-display text-2xl font-bold text-[#22201d] sm:text-3xl">
                   From Repetitive Steps to Single Triggers
                 </h3>
               </div>

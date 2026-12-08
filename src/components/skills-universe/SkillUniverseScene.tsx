@@ -3,9 +3,15 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
-import gsap from "gsap";
 import * as THREE from "three";
 import { createBrushedMetalMap, createRadialGlowTexture } from "./universeMaterials";
+import {
+  clamp01,
+  easeBackOut,
+  easePower2InOut,
+  easePower2Out,
+  easePower3Out,
+} from "./tween";
 import { CentralCore } from "./CentralCore";
 import { OrbitalCluster } from "./OrbitalCluster";
 import { ConnectionLines } from "./ConnectionLines";
@@ -135,7 +141,7 @@ export function SkillUniverseScene({
     }
   }, []);
 
-  // GSAP initial entrance choreography when container becomes visible
+  // Zero-dependency rAF entrance choreography when container becomes visible
   useEffect(() => {
     const prog = animProgressRef.current;
 
@@ -155,31 +161,33 @@ export function SkillUniverseScene({
     if (!isInView || hasPlayedEntranceRef.current) return;
     hasPlayedEntranceRef.current = true;
 
-    const tl = gsap.timeline({
-      onUpdate: () => invalidate(),
-    });
+    const backEase = easeBackOut(1.4);
+    const maxSec = 0.68 + 0.85;
+    const startMs = performance.now();
+    let rafId = 0;
 
-    tl.to(prog, { core: 1, duration: 0.65, ease: "power3.out" }, 0)
-      .to(prog, { rings: 1, duration: 0.85, ease: "power2.out" }, 0.18);
+    const step = (now: number) => {
+      const tSec = (now - startMs) / 1000;
+      prog.core = easePower3Out(clamp01(tSec / 0.65));
+      prog.rings = easePower2Out(clamp01((tSec - 0.18) / 0.85));
 
-    layout.clusters.forEach((_, idx) => {
-      tl.to(
-        prog.planets,
-        { [idx]: 1, duration: 0.65, ease: "back.out(1.4)" },
-        0.28 + idx * 0.06
-      );
-      tl.to(
-        prog.satellites,
-        { [idx]: 1, duration: 0.55, ease: "power2.out" },
-        0.55 + idx * 0.055
-      );
-    });
+      for (let i = 0; i < prog.planets.length; i++) {
+        const pT = clamp01((tSec - (0.28 + i * 0.06)) / 0.65);
+        prog.planets[i] = pT >= 1 ? 1 : backEase(pT);
+        const sT = clamp01((tSec - (0.55 + i * 0.055)) / 0.55);
+        prog.satellites[i] = easePower2Out(sT);
+      }
 
-    tl.to(prog, { connections: 1, duration: 0.85, ease: "power2.inOut" }, 0.68);
+      prog.connections = easePower2InOut(clamp01((tSec - 0.68) / 0.85));
+      invalidate();
 
-    return () => {
-      tl.kill();
+      if (tSec < maxSec) {
+        rafId = window.requestAnimationFrame(step);
+      }
     };
+
+    rafId = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(rafId);
   }, [isInView, reducedMotion, layout.clusters, invalidate]);
 
   // Pre-allocated projection buffer array to prevent per-frame allocations
@@ -400,7 +408,7 @@ export function SkillUniverseScene({
     }
 
     // 3. Multi-pass width-aware 2D separation across all visible labels + clamping
-    const topSafeY = isNarrow ? 54 : 62;
+    const topSafeY = isNarrow ? 66 : 62;
     const botSafeY = size.height - (isNarrow ? 34 : 18);
 
     for (let pass = 0; pass < 5; pass++) {

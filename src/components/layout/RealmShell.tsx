@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -14,6 +13,7 @@ import { PROFILE } from "@/data/profile";
 import { IMAGE_MANIFEST } from "@/data/image-manifest";
 import { getOverlayGradient, getResponsiveImageStyle } from "@/lib/realm-styles";
 import type { RealmDefinition } from "@/types/realm";
+import { AtmosphericParticles } from "@/components/three/AtmosphericParticles";
 import { ThorgalHeader } from "@/components/layout/ThorgalHeader";
 import { AnchorNav } from "@/components/navigation/AnchorNav";
 import { ThorgalBadge } from "@/components/ui/ThorgalBadge";
@@ -25,14 +25,6 @@ import {
   SpearDivider,
 } from "@/components/ui/Ornaments";
 import { useBrushTransition } from "@/components/animations/BrushTransitionProvider";
-
-const AtmosphericParticles = dynamic(
-  () =>
-    import("@/components/three/AtmosphericParticles").then(
-      (mod) => mod.AtmosphericParticles
-    ),
-  { ssr: false }
-);
 
 interface RealmShellProps {
   realm: RealmDefinition;
@@ -219,7 +211,7 @@ export function RealmShell({ realm, children }: RealmShellProps) {
         ref={heroRef}
         data-door={realm.id}
         data-door-header={realm.id}
-        className="relative isolate flex min-h-svh flex-col justify-center overflow-hidden bg-[#0C1014] pt-28 pb-36 text-[#efeeed] lg:pt-32 lg:pb-40"
+        className="relative isolate flex min-h-svh flex-col justify-center overflow-hidden bg-[#0C1014] pt-[calc(5.25rem+env(safe-area-inset-top))] pb-28 text-[#efeeed] sm:pt-28 sm:pb-36 lg:pt-32 lg:pb-40 [@media(max-height:540px)]:py-20"
       >
         {/* Grounded Persistent Realm Environment (stable dimensions, zero spring drift) */}
         <div
@@ -232,7 +224,7 @@ export function RealmShell({ realm, children }: RealmShellProps) {
               alt={asset.alt}
               fill
               preload
-              quality={95}
+              quality={90}
               sizes="100vw"
               onError={() => setHeroImgError(true)}
               style={getResponsiveImageStyle(asset)}
@@ -256,9 +248,9 @@ export function RealmShell({ realm, children }: RealmShellProps) {
 
         <AtmosphericParticles color={realm.accentColor} active={isHeroVisible} />
 
-        {/* Aligned Grid: Spine Column (w-7) + Main Content Column */}
-        <div className="relative z-10 mx-auto w-full max-w-6xl px-5 sm:px-8 lg:pl-24">
-          <div className="grid max-w-4xl grid-cols-[28px_1fr] gap-x-4 sm:grid-cols-[34px_1fr] sm:gap-x-7">
+        {/* Aligned Grid: Spine Column + Main Content Column */}
+        <div className="relative z-10 mx-auto w-full max-w-6xl px-4 sm:px-8 lg:pl-24">
+          <div className="grid max-w-4xl grid-cols-[24px_1fr] gap-x-3 sm:grid-cols-[34px_1fr] sm:gap-x-7">
             {/* Row 1: Empty spine cell + Back to Realms link aligned cleanly with title */}
             <div aria-hidden="true" />
             <motion.div
@@ -300,7 +292,7 @@ export function RealmShell({ realm, children }: RealmShellProps) {
 
               <h1
                 aria-label={realm.title}
-                className="flex flex-wrap items-center gap-x-3 gap-y-1 font-display text-[clamp(2.15rem,5vw,4.5rem)] leading-[0.98] font-bold tracking-[-0.02em] text-[#efeeed] uppercase drop-shadow-[0_6px_28px_rgba(0,0,0,0.65)] sm:gap-x-5"
+                className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-display text-[clamp(1.68rem,6.1vw,4.5rem)] leading-[0.98] font-bold tracking-[-0.02em] text-[#efeeed] uppercase drop-shadow-[0_6px_28px_rgba(0,0,0,0.65)] sm:gap-x-5 [@media(max-height:540px)]:text-[clamp(1.45rem,4.5vw,3rem)]"
               >
                 {titleWords.map((word, idx) => (
                   <span
@@ -370,7 +362,7 @@ export function RealmShell({ realm, children }: RealmShellProps) {
         </div>
 
         {/* Bottom Scroll Cue above Torn Horizon */}
-        <div className="pointer-events-auto absolute bottom-10 left-1/2 z-30 -translate-x-1/2 sm:bottom-12">
+        <div className="pointer-events-auto absolute bottom-8 left-1/2 z-30 -translate-x-1/2 sm:bottom-12 [@media(max-height:520px)]:hidden">
           <ScrollToExplore label="Scroll into realm" href="#realm-body" />
         </div>
 
@@ -383,9 +375,9 @@ export function RealmShell({ realm, children }: RealmShellProps) {
       {/* SECTION 2: Warm Parchment Editorial Content (#efeeed / #22201d) */}
       <main
         id="realm-body"
-        className="relative z-10 bg-[#efeeed] py-16 text-[#22201d] sm:py-24"
+        className="relative z-10 bg-[#efeeed] py-12 text-[#22201d] sm:py-24"
       >
-        <div className="mx-auto w-full max-w-6xl px-5 sm:px-8 lg:pl-24">
+        <div className="mx-auto w-full max-w-6xl px-4 sm:px-8 lg:pl-24">
           {children}
         </div>
       </main>
@@ -393,7 +385,7 @@ export function RealmShell({ realm, children }: RealmShellProps) {
       {/* SECTION 3: Next-Realm Portal Footer with Live Overscroll Portal Handoff */}
       <footer
         data-door-footer={nextRealm.id}
-        className="relative isolate flex min-h-[75svh] flex-col items-center justify-center overflow-hidden bg-[#0C1014] px-6 pt-36 pb-24 text-center text-[#efeeed]"
+        className="relative isolate flex min-h-[65svh] flex-col items-center justify-center overflow-hidden bg-[#0C1014] px-4 pt-24 pb-20 text-center text-[#efeeed] sm:min-h-[75svh] sm:px-6 sm:pt-36 sm:pb-24"
       >
         <div className="pointer-events-none absolute inset-x-0 -top-px z-20">
           <BrushHorizonEdge fill="#efeeed" flip />
@@ -409,7 +401,7 @@ export function RealmShell({ realm, children }: RealmShellProps) {
               alt={nextAsset.alt}
               fill
               loading="eager"
-              quality={95}
+              quality={90}
               sizes="100vw"
               onError={() => setFooterImgError(true)}
               style={getResponsiveImageStyle(nextAsset)}
@@ -425,10 +417,10 @@ export function RealmShell({ realm, children }: RealmShellProps) {
           <div className="absolute inset-0 bg-gradient-to-t from-[#0C1014]/90 via-[#0C1014]/50 to-[#0C1014]/65" />
         </div>
 
-        <div className="relative z-10 flex max-w-3xl flex-col items-center gap-y-6">
+        <div className="relative z-10 flex w-full max-w-3xl flex-col items-center gap-y-5 sm:gap-y-6">
           <ThorgalBadge>Next Realm · {nextRealm.number}</ThorgalBadge>
 
-          <h2 className="font-display text-4xl font-bold tracking-[-0.02em] text-[#efeeed] uppercase sm:text-6xl">
+          <h2 className="font-display text-[clamp(1.8rem,5.5vw,3.75rem)] leading-[1.04] font-bold tracking-[-0.02em] text-[#efeeed] uppercase">
             {nextRealm.title}
           </h2>
 
@@ -462,12 +454,12 @@ export function RealmShell({ realm, children }: RealmShellProps) {
           </div>
 
           {/* Crawlable Internal Realm Links & Verified Authority Backlinks */}
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-white/10 pt-6 font-mono text-[11px] tracking-[0.14em] text-[#9AA7B0] uppercase">
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 border-t border-white/10 pt-6 font-mono text-[11px] tracking-[0.14em] text-[#9AA7B0] uppercase sm:gap-x-5">
             {REALMS.map((r) => (
               <Link
                 key={r.id}
                 href={r.href}
-                className="transition-colors hover:text-[#efeeed]"
+                className="inline-flex min-h-[40px] items-center px-1 transition-colors hover:text-[#efeeed]"
               >
                 {r.number} · {r.title}
               </Link>

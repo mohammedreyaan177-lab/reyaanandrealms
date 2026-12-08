@@ -37,32 +37,32 @@ export default function OriginRealmPage() {
           <TextReveal
             as="h2"
             text={PROFILE.originStatement}
-            className="font-display text-3xl leading-[1.15] font-bold tracking-tight text-[#22201d] sm:text-5xl"
+            className="font-display text-2xl leading-[1.15] font-bold tracking-tight text-[#22201d] sm:text-4xl lg:text-5xl"
           />
         </div>
 
         <div className="grid grid-cols-1 gap-10 pt-4 lg:grid-cols-12 lg:gap-8">
           {/* Left Column: Mantra & Verified Practice Metrics */}
           <div className="space-y-6 lg:col-span-5">
-            <div className="border border-[#22201d]/15 bg-white/70 p-6">
+            <div className="border border-[#22201d]/15 bg-white/70 p-5 sm:p-6">
               <p className="font-mono text-[11px] font-bold tracking-[0.2em] text-[#474747] uppercase">
                 The Short Version
               </p>
-              <p className="mt-3 font-display text-2xl font-bold tracking-wide text-[#22201d]">
+              <p className="mt-3 font-display text-xl font-bold tracking-wide text-[#22201d] sm:text-2xl">
                 {PROFILE.mantra}
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4">
               {PROFILE.stats.map((stat) => (
                 <div
                   key={stat.label}
-                  className="border border-[#22201d]/15 bg-white/55 p-4"
+                  className="border border-[#22201d]/15 bg-white/55 p-3.5 sm:p-4"
                 >
-                  <div className="font-display text-3xl font-bold text-[#22201d]">
+                  <div className="font-display text-2xl font-bold text-[#22201d] sm:text-3xl">
                     {stat.count}
                   </div>
-                  <div className="mt-1 font-sans text-xs font-bold tracking-wide text-[#474747] uppercase">
+                  <div className="mt-1 font-sans text-[11px] font-bold tracking-wide text-[#474747] uppercase sm:text-xs">
                     {stat.label}
                   </div>
                 </div>

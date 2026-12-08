@@ -80,7 +80,7 @@ export function PortalLoader() {
           role="dialog"
           aria-modal="true"
           aria-label="Entering REYAAN: The Six Realms"
-          className="fixed inset-0 z-[9990] flex items-center justify-center bg-[#efeeed] text-[#22201d]"
+          className="fixed inset-0 z-[9990] flex h-dvh items-center justify-center overflow-hidden bg-[#efeeed] px-4 py-[max(1rem,env(safe-area-inset-top))] text-[#22201d]"
         >
           {/* Radial parchment vignette */}
           <div
@@ -91,9 +91,9 @@ export function PortalLoader() {
           {/* Engraved Nordic-Tech Mural Background (matching Attachment 6) */}
           <LoaderEtchingMural />
 
-          <div className="relative z-10 flex h-full flex-col items-center justify-evenly gap-y-10 py-6">
+          <div className="relative z-10 flex h-full w-full max-w-2xl flex-col items-center justify-evenly gap-y-4 py-3 sm:gap-y-10 sm:py-6">
             {/* Top vertical hairline & counter */}
-            <div className="relative h-20 w-1 grow bg-white/80">
+            <div className="relative min-h-8 w-1 grow bg-white/80 sm:h-20">
               <div
                 style={{ transform: `scaleY(${progress / 100})` }}
                 className="absolute inset-0 origin-top bg-[#b8a88a] transition-transform duration-150 ease-out will-change-transform"
@@ -111,21 +111,21 @@ export function PortalLoader() {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, ease: "easeOut" }}
-              className="relative flex flex-col items-center px-6 text-center"
+              className="relative flex flex-col items-center px-4 text-center sm:px-6"
             >
-              <span className="font-sans text-[11px] font-semibold tracking-[0.42em] text-[#9e8b6e] uppercase sm:text-xs">
+              <span className="font-sans text-[10px] font-semibold tracking-[0.22em] text-[#9e8b6e] uppercase min-[380px]:text-[11px] sm:text-xs sm:tracking-[0.42em]">
                 Automation · Backend · Design
               </span>
 
-              <h2 className="font-nordic mt-1 text-6xl leading-[0.95] font-bold tracking-[0.04em] text-[#9e8b6e] uppercase sm:text-8xl">
+              <h2 className="font-nordic mt-1 text-5xl leading-[0.95] font-bold tracking-[0.04em] text-[#9e8b6e] uppercase min-[380px]:text-6xl sm:text-8xl [@media(max-height:480px)]:text-4xl">
                 REYAAN
               </h2>
 
-              <span className="mt-2 font-sans text-[11px] font-semibold tracking-[0.48em] text-[#9e8b6e] uppercase sm:text-xs">
+              <span className="mt-2 font-sans text-[10px] font-semibold tracking-[0.26em] text-[#9e8b6e] uppercase min-[380px]:text-[11px] sm:text-xs sm:tracking-[0.48em]">
                 The Six Realms
               </span>
 
-              <div className="mt-9 min-h-[58px]">
+              <div className="mt-6 min-h-[52px] sm:mt-9 sm:min-h-[58px] [@media(max-height:480px)]:mt-4">
                 <motion.button
                   type="button"
                   onClick={handleEnter}
@@ -133,17 +133,17 @@ export function PortalLoader() {
                   initial={{ opacity: 0, y: 10 }}
                   animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
                   transition={{ duration: 0.45, ease: "easeOut" }}
-                  className="group relative inline-flex cursor-pointer items-center justify-center rounded-sm bg-[#22201d] px-8 py-4 font-display text-xs font-bold tracking-[0.2em] text-[#efeeed] uppercase transition-colors hover:bg-black disabled:pointer-events-none sm:text-sm"
+                  className="group relative inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-sm bg-[#22201d] px-6 py-3.5 font-display text-xs font-bold tracking-[0.18em] text-[#efeeed] uppercase transition-colors hover:bg-black disabled:pointer-events-none sm:px-8 sm:py-4 sm:text-sm sm:tracking-[0.2em]"
                 >
-                  <ButtonOrnament className="pointer-events-none absolute top-1/2 -left-6 -translate-y-1/2 -scale-x-100 text-[#474747]/65 transition-all duration-300 group-hover:-left-4 group-hover:text-[#22201d]" />
+                  <ButtonOrnament className="pointer-events-none absolute top-1/2 -left-5 -translate-y-1/2 -scale-x-100 text-[#474747]/65 transition-all duration-300 group-hover:-left-3.5 group-hover:text-[#22201d] sm:-left-6 sm:group-hover:-left-4" />
                   <span>Enter the World</span>
-                  <ButtonOrnament className="pointer-events-none absolute top-1/2 -right-6 -translate-y-1/2 text-[#474747]/65 transition-all duration-300 group-hover:-right-4 group-hover:text-[#22201d]" />
+                  <ButtonOrnament className="pointer-events-none absolute top-1/2 -right-5 -translate-y-1/2 text-[#474747]/65 transition-all duration-300 group-hover:-right-3.5 group-hover:text-[#22201d] sm:-right-6 sm:group-hover:-right-4" />
                 </motion.button>
               </div>
             </motion.div>
 
             {/* Bottom vertical hairline & counter */}
-            <div className="relative h-20 w-1 grow bg-white/80">
+            <div className="relative min-h-8 w-1 grow bg-white/80 sm:h-20">
               <div
                 style={{ transform: `scaleY(${progress / 100})` }}
                 className="absolute inset-0 origin-bottom bg-[#b8a88a] transition-transform duration-150 ease-out will-change-transform"

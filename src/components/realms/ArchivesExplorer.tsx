@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { PROJECTS } from "@/data/projects";
+import { PROJECT_MEDIA_ASSETS } from "@/data/image-manifest";
 import type { ProjectItem } from "@/types/realm";
 import { DiamondMark } from "@/components/ui/Ornaments";
 import { TiltCoverCard } from "@/components/thorgal/TiltCoverCard";
@@ -10,7 +11,6 @@ import {
   PreviewSheetModal,
   type ModalOriginRect,
 } from "@/components/thorgal/PreviewSheetModal";
-import { ProjectCoverArt } from "@/components/thorgal/ProjectCoverArt";
 
 const CATEGORIES: { id: "all" | ProjectItem["category"]; label: string }[] = [
   { id: "all", label: "All Works" },
@@ -57,7 +57,7 @@ export function ArchivesExplorer() {
               aria-selected={active}
               type="button"
               onClick={() => setFilter(cat.id)}
-              className={`group inline-flex cursor-pointer items-center border-b-2 px-4 py-3 text-sm font-bold whitespace-nowrap transition-colors ${
+              className={`group inline-flex min-h-[44px] shrink-0 cursor-pointer items-center border-b-2 px-3.5 py-3 text-xs font-bold whitespace-nowrap transition-colors sm:px-4 sm:text-sm ${
                 active
                   ? "border-[#22201d] text-[#22201d]"
                   : "border-transparent text-[#8c8b89] hover:text-[#22201d]"
@@ -79,46 +79,49 @@ export function ArchivesExplorer() {
         })}
       </div>
 
-      {/* 3D Tilt Project Cover Grid using bespoke uniform ProjectCoverArt */}
+      {/* 3D Tilt Project Cover Grid with curated high-res project visuals */}
       <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-        {visibleProjects.map((project) => (
-          <div key={project.id} className="flex flex-col items-center">
-            <TiltCoverCard
-              variant="album"
-              badge={project.index}
-              title={project.title}
-              subtitle={project.kind}
-              isOpened={selectedState?.project.id === project.id}
-              customArtwork={
-                <ProjectCoverArt projectId={project.id} variant="card" />
-              }
-              ctaLabel="Open Chapter"
-              onInspectRect={(rect) =>
-                setSelectedState({
-                  project,
-                  originRect: {
-                    left: rect.left,
-                    top: rect.top,
-                    width: rect.width,
-                    height: rect.height,
-                  },
-                })
-              }
-            />
+        {visibleProjects.map((project) => {
+          const media = PROJECT_MEDIA_ASSETS[project.id].card;
+          return (
+            <div key={project.id} className="mx-auto flex w-full max-w-[320px] flex-col items-center sm:max-w-none">
+              <TiltCoverCard
+                variant="album"
+                badge={project.index}
+                title={project.title}
+                subtitle={project.kind}
+                isOpened={selectedState?.project.id === project.id}
+                imageSrc={media.src}
+                imageAlt={media.alt}
+                imagePosition={media.objectPosition}
+                ctaLabel="Open Chapter"
+                onInspectRect={(rect) =>
+                  setSelectedState({
+                    project,
+                    originRect: {
+                      left: rect.left,
+                      top: rect.top,
+                      width: rect.width,
+                      height: rect.height,
+                    },
+                  })
+                }
+              />
             {project.liveUrl && (
               <a
                 href={project.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Open ${project.title} live website`}
-                className="mt-2.5 inline-flex items-center gap-1 font-mono text-[11px] font-bold tracking-[0.14em] text-[#22201d] uppercase underline underline-offset-4 hover:text-black"
+                className="mt-2 inline-flex min-h-[40px] items-center gap-1 px-2 font-mono text-[11px] font-bold tracking-[0.14em] text-[#22201d] uppercase underline underline-offset-4 hover:text-black"
               >
                 <span>Open Live</span>
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
             )}
-          </div>
-        ))}
+            </div>
+          );
+        })}
       </div>
 
       <PreviewSheetModal

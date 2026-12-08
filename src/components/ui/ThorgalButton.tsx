@@ -49,9 +49,9 @@ export function ThorgalButton({
       : "text-[#22201d]/45 group-hover:text-[#22201d]";
 
   const content = (
-    <span className="group relative inline-flex items-center justify-center font-display text-sm font-bold tracking-[0.14em] uppercase">
+    <span className="group relative inline-flex items-center justify-center font-display text-xs font-bold tracking-[0.14em] uppercase sm:text-sm">
       <ButtonOrnament
-        className={`pointer-events-none absolute top-1/2 -left-6 z-10 -translate-y-1/2 -scale-x-100 transition-all duration-300 group-hover:-left-4 ${ornamentColor}`}
+        className={`pointer-events-none absolute top-1/2 -left-5 z-10 -translate-y-1/2 -scale-x-100 transition-all duration-300 group-hover:-left-3.5 sm:-left-6 sm:group-hover:-left-4 ${ornamentColor}`}
       />
       <motion.span
         initial={
@@ -65,12 +65,12 @@ export function ThorgalButton({
           ease: "easeOut",
           delay: prefersReduced ? 0 : delay,
         }}
-        className={`inline-flex items-center justify-center rounded-sm px-7 py-4 transition-colors duration-300 sm:px-8 sm:py-5 ${surfaceClasses} ${className}`}
+        className={`inline-flex min-h-[44px] items-center justify-center rounded-sm px-6 py-3.5 transition-colors duration-300 sm:px-8 sm:py-5 ${surfaceClasses} ${className}`}
       >
         {children}
       </motion.span>
       <ButtonOrnament
-        className={`pointer-events-none absolute top-1/2 -right-6 z-10 -translate-y-1/2 transition-all duration-300 group-hover:-right-4 ${ornamentColor}`}
+        className={`pointer-events-none absolute top-1/2 -right-5 z-10 -translate-y-1/2 transition-all duration-300 group-hover:-right-3.5 sm:-right-6 sm:group-hover:-right-4 ${ornamentColor}`}
       />
     </span>
   );

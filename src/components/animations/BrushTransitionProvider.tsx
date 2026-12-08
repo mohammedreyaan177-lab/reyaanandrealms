@@ -48,12 +48,21 @@ export function BrushTransitionProvider({ children }: { children: ReactNode }) {
   const timerRef = useRef<number | null>(null);
   const coverDoneRef = useRef(false);
 
-  // Prefetch all realm routes on idle so page swaps behind the brush never stall
+  // Prefetch all realm routes on idle so page swaps behind the brush never stall without blocking LCP
   useEffect(() => {
-    const id = window.setTimeout(() => {
+    const prefetchAll = () => {
       router.prefetch("/");
       REALMS.forEach((r) => router.prefetch(r.href));
-    }, 200);
+    };
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof win.requestIdleCallback === "function") {
+      const idleId = win.requestIdleCallback(prefetchAll, { timeout: 1500 });
+      return () => win.cancelIdleCallback?.(idleId);
+    }
+    const id = window.setTimeout(prefetchAll, 500);
     return () => window.clearTimeout(id);
   }, [router]);
 

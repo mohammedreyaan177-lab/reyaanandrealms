@@ -162,9 +162,9 @@ export function UniverseHud({
       </div>
 
       {/* Unified Non-Overlapping Top Bar (Status/Return + Controls) */}
-      <div className="pointer-events-none absolute inset-x-3 top-3 z-30 flex items-center justify-between gap-2 sm:inset-x-4 sm:top-4">
-        <div className="pointer-events-auto flex min-w-0 items-center gap-1.5 sm:gap-2">
-          <div className="inline-flex min-w-0 items-center gap-1.5 rounded-sm border border-[#D6BD8A]/30 bg-[#151B20]/88 px-2 py-1 font-mono text-[9.5px] tracking-[0.12em] text-[#E8D7AF] uppercase backdrop-blur-sm sm:gap-2 sm:px-3 sm:py-1.5 sm:text-[11px] sm:tracking-[0.16em]">
+      <div className="pointer-events-none absolute inset-x-2.5 top-2.5 z-30 flex flex-wrap items-center justify-between gap-1.5 sm:inset-x-4 sm:top-4 sm:gap-2">
+        <div className="pointer-events-auto flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2">
+          <div className="inline-flex min-w-0 items-center gap-1.5 rounded-sm border border-[#D6BD8A]/30 bg-[#151B20]/88 px-2 py-1 font-mono text-[9.5px] tracking-[0.1em] text-[#E8D7AF] uppercase backdrop-blur-sm sm:gap-2 sm:px-3 sm:py-1.5 sm:text-[11px] sm:tracking-[0.16em]">
             <DiamondMark className="h-2 w-2 shrink-0 text-[#D6BD8A] sm:h-2.5" />
             <span className="truncate sm:hidden">
               {activeCluster
@@ -182,7 +182,7 @@ export function UniverseHud({
             <button
               type="button"
               onClick={onResetUniverse}
-              className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-sm border border-[#E8D7AF]/70 bg-[#D6BD8A] px-2 font-mono text-[9.5px] font-bold tracking-[0.1em] text-[#151B20] uppercase shadow-md transition-colors hover:bg-[#E8D7AF] focus-visible:outline-2 focus-visible:outline-[#F3F0E8] sm:h-8 sm:gap-1.5 sm:px-3 sm:text-[11px] sm:tracking-[0.12em]"
+              className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-sm border border-[#E8D7AF]/70 bg-[#D6BD8A] px-2 font-mono text-[9.5px] font-bold tracking-[0.1em] text-[#151B20] uppercase shadow-md transition-colors hover:bg-[#E8D7AF] focus-visible:outline-2 focus-visible:outline-[#F3F0E8] sm:gap-1.5 sm:px-3 sm:text-[11px] sm:tracking-[0.12em]"
             >
               <ArrowLeft className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
               <span>Universe</span>
@@ -197,16 +197,16 @@ export function UniverseHud({
             aria-pressed={showAllLabels}
             title={showAllLabels ? "Show focused labels only" : "Show all satellite labels"}
             aria-label={showAllLabels ? "Switch to smart labels" : "Show all satellite labels"}
-            className={`inline-flex h-7 cursor-pointer items-center gap-1 rounded-sm border px-2 font-mono text-[10px] font-bold tracking-[0.1em] uppercase backdrop-blur-sm transition-colors sm:h-8 sm:gap-1.5 sm:px-2.5 sm:tracking-[0.12em] ${
+            className={`inline-flex h-8 cursor-pointer items-center gap-1 rounded-sm border px-2 font-mono text-[10px] font-bold tracking-[0.1em] uppercase backdrop-blur-sm transition-colors sm:gap-1.5 sm:px-2.5 sm:tracking-[0.12em] ${
               showAllLabels
                 ? "border-[#E8D7AF] bg-[#D6BD8A]/20 text-[#F3F0E8]"
                 : "border-[#D6BD8A]/30 bg-[#151B20]/88 text-[#E8D7AF] hover:border-[#E8D7AF]/70"
             }`}
           >
             {showAllLabels ? (
-              <Eye className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+              <Eye className="h-3.5 w-3.5" />
             ) : (
-              <EyeOff className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+              <EyeOff className="h-3.5 w-3.5" />
             )}
             <span className="hidden sm:inline">
               {showAllLabels ? "All Tags" : "Smart Tags"}
@@ -219,14 +219,14 @@ export function UniverseHud({
             aria-pressed={quality === "eco"}
             title={quality === "high" ? "Switch to Eco rendering mode" : "Switch to High detail mode"}
             aria-label={quality === "high" ? "Enable low-power Eco mode" : "Enable High detail mode"}
-            className={`hidden h-7 cursor-pointer items-center gap-1 rounded-sm border px-2 font-mono text-[10px] font-bold tracking-[0.12em] uppercase backdrop-blur-sm transition-colors sm:inline-flex sm:h-8 sm:px-2.5 ${
+            className={`inline-flex h-8 cursor-pointer items-center gap-1 rounded-sm border px-2 font-mono text-[10px] font-bold tracking-[0.1em] uppercase backdrop-blur-sm transition-colors sm:px-2.5 sm:tracking-[0.12em] ${
               quality === "eco"
                 ? "border-[#E8D7AF]/60 bg-[#D6BD8A]/18 text-[#F3F0E8]"
                 : "border-[#D6BD8A]/30 bg-[#151B20]/88 text-[#E8D7AF] hover:border-[#E8D7AF]/70"
             }`}
           >
             <Sparkles className="h-3 w-3" />
-            <span className="hidden md:inline">{quality === "high" ? "HD" : "Eco"}</span>
+            <span>{quality === "high" ? "HD" : "Eco"}</span>
           </button>
 
           <div className="flex items-center overflow-hidden rounded-sm border border-[#D6BD8A]/30 bg-[#151B20]/88 backdrop-blur-sm">
@@ -234,25 +234,25 @@ export function UniverseHud({
               type="button"
               onClick={() => onZoom(1)}
               aria-label="Zoom in 3D universe"
-              className="inline-flex h-7 w-7 cursor-pointer items-center justify-center text-[#E8D7AF] transition-colors hover:bg-[#D6BD8A]/15 hover:text-[#F3F0E8] sm:h-8 sm:w-8"
+              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center text-[#E8D7AF] transition-colors hover:bg-[#D6BD8A]/15 hover:text-[#F3F0E8]"
             >
-              <Plus className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+              <Plus className="h-3.5 w-3.5" />
             </button>
             <button
               type="button"
               onClick={() => onZoom(-1)}
               aria-label="Zoom out 3D universe"
-              className="inline-flex h-7 w-7 cursor-pointer items-center justify-center border-l border-[#D6BD8A]/20 text-[#E8D7AF] transition-colors hover:bg-[#D6BD8A]/15 hover:text-[#F3F0E8] sm:h-8 sm:w-8"
+              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center border-l border-[#D6BD8A]/20 text-[#E8D7AF] transition-colors hover:bg-[#D6BD8A]/15 hover:text-[#F3F0E8]"
             >
-              <Minus className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+              <Minus className="h-3.5 w-3.5" />
             </button>
             <button
               type="button"
               onClick={onResetUniverse}
               aria-label="Reset camera and view complete universe"
-              className="inline-flex h-7 w-7 cursor-pointer items-center justify-center border-l border-[#D6BD8A]/20 text-[#E8D7AF] transition-colors hover:bg-[#D6BD8A]/15 hover:text-[#F3F0E8] sm:h-8 sm:w-8"
+              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center border-l border-[#D6BD8A]/20 text-[#E8D7AF] transition-colors hover:bg-[#D6BD8A]/15 hover:text-[#F3F0E8]"
             >
-              <RotateCcw className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+              <RotateCcw className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>

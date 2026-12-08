@@ -95,7 +95,7 @@ export function ThorgalHeader({
         initial={prefersReduced ? { y: 0 } : { y: -88 }}
         animate={{ y: pinned ? 0 : -92 }}
         transition={{ duration: prefersReduced ? 0 : 0.28, ease: "easeOut" }}
-        className={`fixed inset-x-0 top-0 z-50 px-4 py-3.5 transition-colors duration-300 will-change-transform sm:px-6 ${surfaceClasses}`}
+        className={`fixed inset-x-0 top-0 z-50 pt-[max(0.75rem,env(safe-area-inset-top))] pr-[max(0.75rem,env(safe-area-inset-right))] pb-3 pl-[max(0.75rem,env(safe-area-inset-left))] transition-colors duration-300 will-change-transform sm:px-6 sm:py-3.5 ${surfaceClasses}`}
       >
         <div className="grid h-12 w-full grid-cols-3 items-center justify-between lg:grid-cols-[8px_1fr_57px_auto_57px_1fr_8px]">
           {/* Left outer rounded bracket */}
@@ -123,7 +123,7 @@ export function ThorgalHeader({
               onClick={() => setMenuOpen(true)}
               aria-label="Open realm navigation menu"
               aria-expanded={menuOpen}
-              className="inline-flex cursor-pointer items-center gap-x-2.5 text-xs font-semibold tracking-[0.18em] uppercase transition-opacity hover:opacity-80"
+              className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-start gap-x-2.5 text-xs font-semibold tracking-[0.18em] uppercase transition-opacity hover:opacity-80 lg:min-h-0 lg:min-w-0"
             >
               <svg
                 width="25"
@@ -171,8 +171,8 @@ export function ThorgalHeader({
               aria-label="REYAAN Home Threshold"
               className="inline-flex items-center gap-2.5 transition-opacity hover:opacity-80"
             >
-              <ReyaanCrest className="h-6 w-6" />
-              <span className="font-display text-lg font-bold tracking-[0.26em] uppercase sm:text-xl">
+              <ReyaanCrest className="h-5 w-5 shrink-0 sm:h-6 sm:w-6" />
+              <span className="font-display text-base font-bold tracking-[0.18em] uppercase min-[380px]:text-lg sm:text-xl sm:tracking-[0.26em]">
                 REYAAN
               </span>
             </Link>
@@ -204,7 +204,8 @@ export function ThorgalHeader({
                 e.preventDefault();
                 navigateWithBrush("/realms/gateway");
               }}
-              className="inline-flex items-center gap-x-2 text-xs font-semibold tracking-[0.18em] uppercase transition-opacity hover:opacity-80"
+              aria-label="Open The Gateway contact page"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-end gap-x-2 text-xs font-semibold tracking-[0.18em] uppercase transition-opacity hover:opacity-80 lg:min-h-0 lg:min-w-0"
             >
               <DiamondMark className="h-2.5 w-2 text-[#c99d5a]" />
               <span className="hidden md:inline">Gateway</span>

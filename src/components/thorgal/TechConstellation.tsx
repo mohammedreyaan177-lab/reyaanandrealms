@@ -19,7 +19,7 @@ const SkillUniverseCanvas = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-[440px] w-full items-center justify-center overflow-hidden border border-[#22201d]/25 bg-[#151B20] text-[#D6BD8A] shadow-lg sm:h-[560px] lg:h-[640px]">
+      <div className="flex h-[390px] w-full items-center justify-center overflow-hidden border border-[#22201d]/25 bg-[#151B20] text-[#D6BD8A] shadow-lg min-[420px]:h-[450px] sm:h-[540px] lg:h-[620px]">
         <div className="flex items-center gap-2.5 font-mono text-xs tracking-[0.18em] uppercase">
           <span className="h-2 w-2 rounded-full bg-[#D6BD8A]" />
           <span>Loading 3D Skill Universe…</span>
@@ -127,7 +127,7 @@ export function TechConstellation() {
       {/* Live Selected Node Inspection Bar (accessible keyboard/screen-reader & touch index) */}
       <aside
         aria-live="polite"
-        className="flex flex-col justify-between gap-6 border border-[#22201d]/15 bg-white/75 p-6 sm:flex-row sm:items-center"
+        className="flex flex-col justify-between gap-6 border border-[#22201d]/15 bg-white/75 p-5 sm:p-6 md:flex-row md:items-center"
       >
         <div className="max-w-lg">
           <div className="flex items-center gap-2 font-mono text-xs font-bold tracking-[0.18em] text-[#474747] uppercase">

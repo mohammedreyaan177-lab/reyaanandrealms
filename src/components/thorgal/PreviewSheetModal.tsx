@@ -3,13 +3,14 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
+import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { X, ArrowUpRight, Code2 } from "lucide-react";
 import type { ProjectItem } from "@/types/realm";
 import { PROFILE } from "@/data/profile";
+import { PROJECT_MEDIA_ASSETS } from "@/data/image-manifest";
 import { DiamondMark } from "@/components/ui/Ornaments";
 import { ThorgalBadge } from "@/components/ui/ThorgalBadge";
-import { ProjectCoverArt } from "@/components/thorgal/ProjectCoverArt";
 
 export interface ModalOriginRect {
   left: number;
@@ -105,7 +106,7 @@ export function PreviewSheetModal({
           exit={prefersReduced ? { opacity: 0 } : { opacity: 0 }}
           transition={{ duration: prefersReduced ? 0 : 0.34, ease: [0.16, 1, 0.3, 1] }}
           style={{ perspective: 1800 }}
-          className="fixed inset-0 z-[9998] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm sm:p-8"
+          className="fixed inset-0 z-[9998] flex items-center justify-center bg-black/80 p-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-sm sm:p-8"
           onClick={onClose}
         >
           <motion.div
@@ -164,7 +165,18 @@ export function PreviewSheetModal({
                 className="pointer-events-none absolute inset-0 overflow-hidden rounded-lg border border-[#C99D5A]/45 bg-[#1B242C] shadow-[0_28px_80px_rgba(0,0,0,0.8)]"
               >
                 <div className="absolute inset-0">
-                  <ProjectCoverArt projectId={project.id} variant="banner" />
+                  <Image
+                    src={PROJECT_MEDIA_ASSETS[project.id].banner.src}
+                    alt={PROJECT_MEDIA_ASSETS[project.id].banner.alt}
+                    fill
+                    loading="eager"
+                    quality={88}
+                    sizes="(max-width: 896px) 100vw, 896px"
+                    style={{
+                      objectPosition: PROJECT_MEDIA_ASSETS[project.id].banner.objectPosition,
+                    }}
+                    className="object-cover"
+                  />
                 </div>
                 <div className="absolute inset-0 bg-gradient-to-t from-[#080C10]/95 via-[#080C10]/45 to-[#080C10]/25" />
                 <div className="relative z-10 flex h-full flex-col items-center justify-between p-8 text-center text-[#efeeed]">
@@ -192,25 +204,38 @@ export function PreviewSheetModal({
               style={{
                 backfaceVisibility: flipSettled ? "visible" : "hidden",
               }}
-              className="relative max-h-[90vh] w-full overflow-y-auto rounded-lg border border-[#22201d]/25 bg-[#efeeed] text-[#22201d] shadow-2xl"
+              className="relative max-h-[90dvh] w-full overflow-x-hidden overflow-y-auto rounded-lg border border-[#22201d]/25 bg-[#efeeed] text-[#22201d] shadow-2xl"
             >
-        <div className="relative h-52 w-full overflow-hidden bg-[#0D1318] sm:h-64">
+        <div className="relative flex min-h-[196px] w-full flex-col justify-between overflow-hidden bg-[#0D1318] p-4 sm:min-h-[256px] sm:p-6">
           <div className="pointer-events-none absolute inset-0 z-0">
-            <ProjectCoverArt projectId={project.id} variant="banner" />
+            <Image
+              src={PROJECT_MEDIA_ASSETS[project.id].banner.src}
+              alt={PROJECT_MEDIA_ASSETS[project.id].banner.alt}
+              fill
+              loading="eager"
+              quality={90}
+              sizes="(max-width: 896px) 100vw, 896px"
+              style={{
+                objectPosition: PROJECT_MEDIA_ASSETS[project.id].banner.objectPosition,
+              }}
+              className="object-cover"
+            />
           </div>
-          <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-[#0C1014]/95 via-[#0C1014]/40 to-transparent" />
+          <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-[#0C1014]/95 via-[#0C1014]/45 to-transparent" />
 
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close detail sheet"
-            className="absolute top-4 right-4 z-30 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#efeeed]/40 bg-black/75 text-[#efeeed] transition hover:border-[#efeeed] hover:bg-black"
-          >
-            <X className="h-5 w-5" />
-          </button>
+          <div className="relative z-30 flex justify-end">
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close detail sheet"
+              className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#efeeed]/40 bg-black/75 text-[#efeeed] transition hover:border-[#efeeed] hover:bg-black sm:h-10 sm:w-10"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
 
-          <div className="absolute inset-x-6 bottom-5 z-20 flex flex-wrap items-end justify-between gap-4 text-[#efeeed]">
-            <div>
+          <div className="relative z-20 mt-4 flex flex-wrap items-end justify-between gap-4 text-[#efeeed]">
+            <div className="min-w-0">
               <ThorgalBadge>
                 {project.index} · {project.kind}
               </ThorgalBadge>
@@ -226,7 +251,7 @@ export function PreviewSheetModal({
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Open ${project.title} live website`}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-sm bg-[#efeeed] px-4 py-2.5 font-display text-xs font-bold tracking-[0.14em] text-[#22201d] uppercase transition hover:bg-white"
+                  className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-sm bg-[#efeeed] px-4 py-2.5 font-display text-xs font-bold tracking-[0.14em] text-[#22201d] uppercase transition hover:bg-white"
                 >
                   <span>Open Live</span>
                   <ArrowUpRight className="h-4 w-4" />
@@ -237,7 +262,7 @@ export function PreviewSheetModal({
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`View ${project.title} on Mohammed Reyaan's GitHub`}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-sm border border-[#efeeed]/45 bg-[#22201d]/90 px-4 py-2.5 font-display text-xs font-bold tracking-[0.14em] text-[#efeeed] uppercase transition hover:border-[#efeeed] hover:bg-black"
+                  className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-sm border border-[#efeeed]/45 bg-[#22201d]/90 px-4 py-2.5 font-display text-xs font-bold tracking-[0.14em] text-[#efeeed] uppercase transition hover:border-[#efeeed] hover:bg-black"
                 >
                   <Code2 className="h-3.5 w-3.5" />
                   <span>GitHub Profile</span>
@@ -248,7 +273,7 @@ export function PreviewSheetModal({
           </div>
         </div>
 
-        <div className="space-y-6 p-6 sm:p-9">
+        <div className="space-y-6 p-5 sm:p-9">
           <div>
             <p className="font-display text-lg font-bold text-[#22201d]">
               {project.tagline}

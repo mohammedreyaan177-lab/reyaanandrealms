@@ -1,10 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   motion,
   AnimatePresence,
@@ -20,19 +18,12 @@ import {
   createDoorWheelState,
   evaluateDoorWheel,
 } from "@/lib/door-scroll";
+import { AtmosphericParticles } from "@/components/three/AtmosphericParticles";
 import { ThorgalHeader } from "@/components/layout/ThorgalHeader";
 import { AnchorNav } from "@/components/navigation/AnchorNav";
 import { ScrollToExplore } from "@/components/animations/ScrollToExplore";
 import { ThorgalBadge } from "@/components/ui/ThorgalBadge";
 import { ThorgalButton } from "@/components/ui/ThorgalButton";
-
-const AtmosphericParticles = dynamic(
-  () =>
-    import("@/components/three/AtmosphericParticles").then(
-      (mod) => mod.AtmosphericParticles
-    ),
-  { ssr: false }
-);
 
 interface DoorSlide {
   index: number;
@@ -68,7 +59,6 @@ const DOOR_SLIDES: DoorSlide[] = [
 ];
 
 export function OpeningExperience() {
-  const router = useRouter();
   const prefersReduced = useReducedMotion();
   const [activeDoor, setActiveDoor] = useState(0);
   const [fadingPrevDoor, setFadingPrevDoor] = useState<number | null>(null);
@@ -81,14 +71,6 @@ export function OpeningExperience() {
   const touchStartYRef = useRef(0);
   const touchConsumedRef = useRef(false);
   const activeDoorRef = useRef(0);
-
-  // Prefetch realm routes on idle so entering a realm is instant
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      REALMS.forEach((r) => router.prefetch(r.href));
-    }, 350);
-    return () => window.clearTimeout(timer);
-  }, [router]);
 
   const totalDoors = DOOR_SLIDES.length;
   const currentSlide = DOOR_SLIDES[activeDoor];
@@ -242,7 +224,8 @@ export function OpeningExperience() {
                   fill
                   preload={slide.index === 0}
                   loading={slide.index === 0 ? undefined : "eager"}
-                  quality={95}
+                  decoding={slide.index === 0 ? "sync" : "async"}
+                  quality={90}
                   sizes="100vw"
                   onError={() =>
                     setFailedImages((prev) => ({ ...prev, [slideAsset.id]: true }))
@@ -278,7 +261,7 @@ export function OpeningExperience() {
       {/* Centered Full-Screen Door Stage with Crisp Grounded Transition */}
       <main
         id="main"
-        className="relative z-20 flex h-svh w-full flex-col items-center justify-center overflow-hidden px-6 text-center"
+        className="relative z-20 flex h-svh w-full flex-col items-center justify-center overflow-hidden px-4 pt-[calc(4.75rem+env(safe-area-inset-top))] pb-32 text-center sm:px-6 sm:pb-28 [@media(max-height:540px)]:py-16"
       >
         <AnimatePresence mode="sync" custom={direction}>
           <motion.div
@@ -321,13 +304,13 @@ export function OpeningExperience() {
                     },
                   }
             }
-            className="absolute inset-0 mx-auto flex max-w-4xl flex-col items-center justify-center gap-y-7 px-6 sm:gap-y-9"
+            className="absolute inset-x-0 top-[calc(4.25rem+env(safe-area-inset-top))] bottom-28 mx-auto flex max-w-4xl flex-col items-center justify-center gap-y-4 px-5 sm:top-0 sm:bottom-0 sm:gap-y-9 sm:px-6 [@media(max-height:540px)]:top-14 [@media(max-height:540px)]:bottom-14 [@media(max-height:540px)]:gap-y-2.5"
           >
             <ThorgalBadge>{currentSlide.badge}</ThorgalBadge>
 
             <h1
               aria-label={currentSlide.title}
-              className={`flex justify-center gap-x-[0.32em] gap-y-1 font-display text-[calc(26px+3.8vw)] leading-[1.05] font-bold tracking-[-0.03em] text-[#efeeed] uppercase ${
+              className={`flex max-w-full justify-center gap-x-[0.28em] gap-y-1 font-display text-[clamp(1.75rem,6.4vw,4.75rem)] leading-[1.04] font-bold tracking-[-0.03em] text-[#efeeed] uppercase [@media(max-height:540px)]:text-[clamp(1.45rem,4.5vw,2.75rem)] ${
                 stackTwoWords ? "flex-col items-center" : "flex-wrap items-center"
               }`}
             >
@@ -374,11 +357,11 @@ export function OpeningExperience() {
               })()}
             </h1>
 
-            <p className="max-w-xl text-sm leading-relaxed tracking-wide text-[#efeeed]/85 sm:text-base">
+            <p className="max-w-xl text-sm leading-relaxed tracking-wide text-[#efeeed]/85 sm:text-base [@media(max-height:500px)]:text-xs [@media(max-height:500px)]:leading-snug">
               {currentSlide.subtitle}
             </p>
 
-            <div className="pt-2">
+            <div className="pt-1 sm:pt-2 [@media(max-height:500px)]:pt-0">
               {currentSlide.href ? (
                 <ThorgalButton href={currentSlide.href} delay={0.12}>
                   {currentSlide.ctaLabel}
@@ -394,12 +377,12 @@ export function OpeningExperience() {
       </main>
 
       {/* Mobile Door Step Controls */}
-      <div className="fixed right-5 bottom-5 z-30 flex items-center gap-2 lg:hidden">
+      <div className="fixed right-[max(0.75rem,env(safe-area-inset-right))] bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex items-center gap-2 sm:right-5 sm:bottom-5 lg:hidden">
         <button
           type="button"
           onClick={() => goToDoor(activeDoor - 1)}
           aria-label="Previous door"
-          className="inline-flex size-10 items-center justify-center rounded-sm border border-[#efeeed]/30 bg-black/60 text-[#efeeed]"
+          className="inline-flex size-11 cursor-pointer items-center justify-center rounded-sm border border-[#efeeed]/30 bg-black/60 text-[#efeeed] sm:size-10"
         >
           <ChevronUp className="h-4 w-4" />
         </button>
@@ -410,14 +393,14 @@ export function OpeningExperience() {
           type="button"
           onClick={() => goToDoor(activeDoor + 1)}
           aria-label="Next door"
-          className="inline-flex size-10 items-center justify-center rounded-sm border border-[#efeeed]/30 bg-black/60 text-[#efeeed]"
+          className="inline-flex size-11 cursor-pointer items-center justify-center rounded-sm border border-[#efeeed]/30 bg-black/60 text-[#efeeed] sm:size-10"
         >
           <ChevronDown className="h-4 w-4" />
         </button>
       </div>
 
-      {/* Bottom-center ScrollToExplore matching thorgal.com */}
-      <div className="fixed bottom-0 left-1/2 z-20 -translate-x-1/2">
+      {/* Bottom-center ScrollToExplore (positioned cleanly above corner controls on narrow mobile) */}
+      <div className="fixed bottom-[max(4.15rem,calc(env(safe-area-inset-bottom)+3.75rem))] left-1/2 z-20 -translate-x-1/2 sm:bottom-0 [@media(max-height:520px)]:hidden">
         <ScrollToExplore
           label={
             activeDoor === totalDoors - 1

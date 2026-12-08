@@ -1,7 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import {
   Cinzel,
-  Cormorant_Garamond,
   Mulish,
   JetBrains_Mono,
   Skranji,
@@ -22,22 +21,14 @@ const cinzel = Cinzel({
 
 const skranji = Skranji({
   subsets: ["latin"],
-  weight: ["400", "700"],
+  weight: ["700"],
   variable: "--font-nordic",
-  display: "swap",
-});
-
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
-  variable: "--font-editorial",
   display: "swap",
 });
 
 const mulish = Mulish({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "600", "700"],
   variable: "--font-sans",
   display: "swap",
 });
@@ -48,6 +39,13 @@ const jetbrainsMono = JetBrains_Mono({
   variable: "--font-mono",
   display: "swap",
 });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#0C1014",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -87,7 +85,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${cinzel.variable} ${skranji.variable} ${cormorant.variable} ${mulish.variable} ${jetbrainsMono.variable}`}
+      className={`${cinzel.variable} ${skranji.variable} ${mulish.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-screen bg-[#0C1014] text-[#EFEEED] antialiased selection:bg-[#C99D5A]/30 selection:text-[#EFEEED]">
         <GlobalPersonSchema />

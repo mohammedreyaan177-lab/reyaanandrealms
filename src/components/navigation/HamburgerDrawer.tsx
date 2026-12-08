@@ -70,7 +70,7 @@ export function HamburgerDrawer({
         role="dialog"
         aria-modal="true"
         aria-label="Realms Navigation Drawer"
-        className={`fixed top-0 left-0 z-50 flex h-dvh w-full max-w-full flex-col justify-between overflow-x-hidden overflow-y-auto bg-[#1A1A1A] px-7 py-8 text-[#efeeed] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform motion-reduce:duration-0 sm:px-12 md:max-w-[580px] md:rounded-tr-lg md:rounded-br-lg ${
+        className={`fixed top-0 left-0 z-50 flex h-dvh w-full max-w-full flex-col justify-between overflow-x-hidden overflow-y-auto bg-[#1A1A1A] px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] text-[#efeeed] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform motion-reduce:duration-0 sm:px-12 sm:py-8 md:max-w-[580px] md:rounded-tr-lg md:rounded-br-lg ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -79,7 +79,7 @@ export function HamburgerDrawer({
             id="menu-close"
             type="button"
             onClick={onClose}
-            className="inline-flex cursor-pointer items-center gap-x-2.5 text-xs font-semibold tracking-[0.18em] text-[#efeeed] uppercase transition-opacity hover:opacity-75"
+            className="inline-flex min-h-[44px] cursor-pointer items-center gap-x-2.5 text-xs font-semibold tracking-[0.18em] text-[#efeeed] uppercase transition-opacity hover:opacity-75"
           >
             <svg
               width="24"
@@ -107,8 +107,8 @@ export function HamburgerDrawer({
           </Link>
         </div>
 
-        <nav className="my-auto py-8 font-display text-2xl sm:text-3xl lg:text-[2rem]">
-          <ul className="space-y-4 font-bold lg:space-y-6">
+        <nav className="my-auto py-4 font-display text-xl min-[380px]:text-2xl sm:py-8 sm:text-3xl lg:text-[2rem]">
+          <ul className="space-y-3 font-bold sm:space-y-4 lg:space-y-6">
             {REALMS.map((realm) => {
               const isActive = activePath.startsWith(realm.href);
               const words = realm.title.split(" ");
@@ -125,7 +125,7 @@ export function HamburgerDrawer({
                         `Realm ${realm.number} · ${realm.title}`
                       )
                     }
-                    className={`group flex items-baseline gap-x-5 leading-[1.12] tracking-[-0.02em] uppercase transition-colors hover:text-[#efeeed] ${
+                    className={`group flex min-h-[44px] items-baseline gap-x-4 py-1 leading-[1.12] tracking-[-0.02em] uppercase transition-colors hover:text-[#efeeed] sm:gap-x-5 sm:py-0 ${
                       isActive ? "text-[#efeeed]" : "text-[#838383]"
                     }`}
                   >

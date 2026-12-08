@@ -42,10 +42,10 @@ export function RealmAtlasOverlay({
       aria-label="Six Realms Atlas Navigation"
       className="fixed inset-0 z-50 flex flex-col bg-[#0C1014]/95 backdrop-blur-md"
     >
-      <div className="mx-auto flex w-full max-w-7xl items-center justify-between border-b border-white/10 px-6 py-5">
+      <div className="mx-auto flex w-full max-w-7xl items-center justify-between border-b border-white/10 px-4 py-4 sm:px-6 sm:py-5">
         <div className="flex items-center gap-3">
           <Compass className="h-5 w-5 text-[#C99D5A]" />
-          <span className="font-display text-sm tracking-[0.22em] text-[#E4EAEE] uppercase">
+          <span className="font-display text-xs tracking-[0.2em] text-[#E4EAEE] uppercase sm:text-sm sm:tracking-[0.22em]">
             Atlas of the Six Realms
           </span>
         </div>
@@ -59,7 +59,7 @@ export function RealmAtlasOverlay({
         </button>
       </div>
 
-      <div className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 gap-4 overflow-y-auto px-6 py-8 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 gap-4 overflow-y-auto px-4 py-6 sm:grid-cols-2 sm:px-6 sm:py-8 lg:grid-cols-3">
         {REALMS.map((realm) => {
           const asset = IMAGE_MANIFEST[realm.manifestKey];
           const isCurrent = activeRealm === realm.id;
@@ -69,7 +69,7 @@ export function RealmAtlasOverlay({
               key={realm.id}
               href={realm.href}
               onClick={onClose}
-              className={`group relative flex min-h-[220px] flex-col justify-end overflow-hidden rounded-lg border p-6 transition ${
+              className={`group relative flex min-h-[200px] flex-col justify-end overflow-hidden rounded-lg border p-5 transition sm:min-h-[220px] sm:p-6 ${
                 isCurrent
                   ? "border-[#C99D5A] ring-1 ring-[#C99D5A]/50"
                   : "border-white/10 hover:border-[#C99D5A]/60"
@@ -81,7 +81,7 @@ export function RealmAtlasOverlay({
                 fill
                 loading="eager"
                 quality={90}
-                sizes="(max-width: 768px) 100vw, 33vw"
+                sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
                 className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#0C1014]/95 via-[#0C1014]/55 to-[#0C1014]/25" />

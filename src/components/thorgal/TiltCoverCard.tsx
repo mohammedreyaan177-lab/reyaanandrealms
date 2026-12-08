@@ -10,6 +10,7 @@ interface TiltCoverCardProps {
   badge?: string;
   imageSrc?: string;
   imageAlt?: string;
+  imagePosition?: string;
   customArtwork?: ReactNode;
   ctaLabel?: string;
   variant?: "album" | "character";
@@ -30,6 +31,7 @@ export function TiltCoverCard({
   badge,
   imageSrc,
   imageAlt,
+  imagePosition = "center center",
   customArtwork,
   ctaLabel = "Inspect",
   variant = "album",
@@ -154,8 +156,9 @@ export function TiltCoverCard({
               alt={imageAlt || title}
               fill
               loading="eager"
-              quality={90}
-              sizes="(max-width: 768px) 80vw, 25vw"
+              quality={88}
+              sizes="(max-width: 639px) 320px, (max-width: 1023px) 50vw, 25vw"
+              style={{ objectPosition: imagePosition }}
               className="object-cover select-none"
             />
           )
@@ -176,7 +179,7 @@ export function TiltCoverCard({
           </p>
         </div>
 
-        <div className="relative z-10 flex w-full translate-y-full items-center justify-center pb-7 transition-transform duration-300 group-hover:translate-y-0 group-focus-visible:translate-y-0">
+        <div className="relative z-10 flex w-full translate-y-full items-center justify-center pb-7 transition-transform duration-300 group-hover:translate-y-0 group-focus-visible:translate-y-0 [@media(hover:none)]:translate-y-0">
           <span className="inline-flex items-center gap-2.5 border-b border-[#efeeed]/30 pb-1.5 font-display text-xs font-bold tracking-[0.16em] text-[#efeeed] uppercase">
             <DiamondMark className="h-2.5 w-2 text-[#b8a88a]" />
             <span>{ctaLabel}</span>
@@ -208,8 +211,9 @@ export function TiltCoverCard({
               alt={imageAlt || title}
               fill
               loading="eager"
-              quality={90}
-              sizes="(max-width: 768px) 80vw, 25vw"
+              quality={88}
+              sizes="(max-width: 639px) 320px, (max-width: 1023px) 50vw, 25vw"
+              style={{ objectPosition: imagePosition }}
               className="object-cover select-none"
             />
           )
@@ -236,7 +240,7 @@ export function TiltCoverCard({
             </p>
           </div>
 
-          <div className="translate-y-4 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
+          <div className="translate-y-4 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100">
             <span className="inline-flex items-center gap-2.5 border-b-2 border-[#efeeed]/30 pb-1.5 font-display text-xs font-bold tracking-[0.16em] text-[#efeeed] uppercase">
               <DiamondMark className="h-2.5 w-2 text-[#b8a88a]" />
               <span>{ctaLabel}</span>

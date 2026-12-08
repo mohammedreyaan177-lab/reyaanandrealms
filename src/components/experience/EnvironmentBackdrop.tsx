@@ -30,7 +30,7 @@ export function EnvironmentBackdrop({
           fill
           preload={priority}
           loading={priority ? undefined : "eager"}
-          quality={95}
+          quality={90}
           sizes="100vw"
           onError={() => setFailed(true)}
           style={getResponsiveImageStyle(asset)}

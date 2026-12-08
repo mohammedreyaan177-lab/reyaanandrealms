@@ -150,6 +150,14 @@ export function SkillUniverseCanvas({
       setReducedMotion(e.matches);
     motionMq.addEventListener("change", onMotionChange);
 
+    const lowPowerDevice =
+      window.innerWidth < 768 ||
+      (typeof navigator.hardwareConcurrency === "number" &&
+        navigator.hardwareConcurrency <= 4);
+    if (lowPowerDevice) {
+      setQuality("eco");
+    }
+
     const onVisibilityChange = () => setTabHidden(document.hidden);
     setTabHidden(document.hidden);
     document.addEventListener("visibilitychange", onVisibilityChange);
@@ -245,7 +253,7 @@ export function SkillUniverseCanvas({
       ref={containerRef}
       role="region"
       aria-label="Interactive 3D Skill Universe for Mohammed Reyaan"
-      className="relative h-[440px] w-full overflow-hidden border border-[#22201d]/25 bg-[#151B20] text-[#F3F0E8] shadow-[0_20px_50px_-20px_rgba(12,16,20,0.7)] sm:h-[560px] lg:h-[640px]"
+      className="relative h-[390px] w-full overflow-hidden border border-[#22201d]/25 bg-[#151B20] text-[#F3F0E8] shadow-[0_20px_50px_-20px_rgba(12,16,20,0.7)] min-[420px]:h-[450px] sm:h-[540px] lg:h-[620px]"
     >
       {/* Subtle radial atmosphere vignette matching #151B20 palette */}
       <div
@@ -259,7 +267,7 @@ export function SkillUniverseCanvas({
         <WebGLErrorBoundary fallback={fallbackNode}>
           <Canvas
             shadows={quality === "high" ? "soft" : false}
-            dpr={quality === "high" ? [1, 2] : [1, 1.25]}
+            dpr={quality === "high" ? [1, 1.5] : [1, 1.15]}
             frameloop={
               tabHidden ? "never" : isInView ? (reducedMotion ? "demand" : "always") : "demand"
             }

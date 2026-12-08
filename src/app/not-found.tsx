@@ -4,12 +4,12 @@ import { DiamondMark, ReyaanCrest } from "@/components/ui/Ornaments";
 
 export default function NotFound() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#efeeed] px-6 py-20 text-center text-[#22201d]">
+    <div className="flex min-h-dvh flex-col items-center justify-center bg-[#efeeed] px-5 py-16 text-center text-[#22201d] sm:px-6 sm:py-20">
       <ReyaanCrest className="h-10 w-10 text-[#22201d]" />
       <p className="mt-6 font-mono text-xs font-bold tracking-[0.26em] text-[#9e8b6e] uppercase">
         Error 404 · Uncharted Path
       </p>
-      <h1 className="mt-3 font-display text-4xl font-bold tracking-tight uppercase sm:text-6xl">
+      <h1 className="mt-3 font-display text-3xl font-bold tracking-tight uppercase sm:text-6xl">
         Realm Not Found
       </h1>
       <p className="mt-4 max-w-md font-sans text-sm leading-relaxed text-[#474747] sm:text-base">

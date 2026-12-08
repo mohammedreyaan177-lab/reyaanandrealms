@@ -21,8 +21,8 @@ export function ScrollToExplore({
   const chars = Array.from(label);
 
   const inner = (
-    <span className="flex flex-col items-center gap-3 font-display text-xs font-bold tracking-[0.22em] text-[#efeeed] uppercase">
-      <span className="inline-flex" aria-label={label}>
+    <span className="flex flex-col items-center gap-1.5 font-display text-[10px] font-bold tracking-[0.16em] text-[#efeeed] uppercase sm:gap-3 sm:text-xs sm:tracking-[0.22em]">
+      <span className="inline-flex whitespace-nowrap" aria-label={label}>
         {chars.map((char, idx) =>
           prefersReduced ? (
             <span key={idx}>{char === " " ? "\u00A0" : char}</span>
@@ -45,7 +45,7 @@ export function ScrollToExplore({
           )
         )}
       </span>
-      <span className="block h-14 w-px bg-gradient-to-t from-[#efeeed] from-25% to-transparent" />
+      <span className="block h-7 w-px bg-gradient-to-t from-[#efeeed] from-25% to-transparent sm:h-14 [@media(max-height:540px)]:h-4" />
     </span>
   );
 

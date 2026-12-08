@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { REALMS } from "@/data/realms";
 import { DISCIPLINES } from "@/data/skills";
-import { IMAGE_MANIFEST } from "@/data/image-manifest";
+import { DISCIPLINE_ASSETS } from "@/data/image-manifest";
 import { TiltCoverCard } from "@/components/thorgal/TiltCoverCard";
 import { DiamondMark } from "@/components/ui/Ornaments";
 import { useBrushTransition } from "@/components/animations/BrushTransitionProvider";
@@ -39,7 +39,7 @@ export function OriginDisciplinesGrid() {
         <div
           role="tablist"
           aria-label="Filter disciplines"
-          className="inline-flex border-b border-[#22201d]/15"
+          className="inline-flex max-w-full overflow-x-auto border-b border-[#22201d]/15 [scrollbar-width:none]"
         >
           {DISCIPLINE_TABS.map((t) => {
             const active = tab === t.id;
@@ -50,13 +50,13 @@ export function OriginDisciplinesGrid() {
                 aria-selected={active}
                 type="button"
                 onClick={() => setTab(t.id)}
-                className={`inline-flex cursor-pointer items-center border-b-2 px-4 py-2 text-xs font-bold tracking-[0.14em] uppercase transition-colors ${
+                className={`inline-flex min-h-[44px] shrink-0 cursor-pointer items-center border-b-2 px-3.5 py-2 text-xs font-bold tracking-[0.12em] whitespace-nowrap uppercase transition-colors sm:px-4 sm:tracking-[0.14em] ${
                   active
                     ? "border-[#22201d] text-[#22201d]"
                     : "border-transparent text-[#8c8b89] hover:text-[#22201d]"
                 }`}
               >
-                <DiamondMark className="mr-2 h-2 w-2" />
+                <DiamondMark className="mr-2 h-2 w-2 shrink-0" />
                 <span>{t.label}</span>
               </button>
             );
@@ -67,19 +67,21 @@ export function OriginDisciplinesGrid() {
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {filtered.map((item) => {
           const realm = REALMS.find((r) => r.id === item.realm) ?? REALMS[0];
-          const asset = IMAGE_MANIFEST[realm.manifestKey];
+          const asset = DISCIPLINE_ASSETS[item.index];
           return (
-            <TiltCoverCard
-              key={item.index}
-              variant="character"
-              badge={`Discipline ${item.index}`}
-              title={item.name}
-              subtitle={item.focus.slice(0, 3).join(" · ")}
-              imageSrc={asset.src}
-              imageAlt={asset.alt}
-              ctaLabel={`Enter ${realm.title}`}
-              onClick={() => navigateWithBrush(realm.href)}
-            />
+            <div key={item.index} className="mx-auto w-full max-w-[320px] sm:max-w-none">
+              <TiltCoverCard
+                variant="character"
+                badge={`Discipline ${item.index}`}
+                title={item.name}
+                subtitle={item.focus.slice(0, 3).join(" · ")}
+                imageSrc={asset.src}
+                imageAlt={asset.alt}
+                imagePosition={asset.objectPosition}
+                ctaLabel={`Enter ${realm.title}`}
+                onClick={() => navigateWithBrush(realm.href)}
+              />
+            </div>
           );
         })}
       </div>

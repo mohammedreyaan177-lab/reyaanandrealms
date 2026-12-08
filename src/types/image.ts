@@ -13,7 +13,11 @@ export type ImageUsage =
   | "full-screen-background"
   | "hero-environment"
   | "mobile-background"
-  | "secondary-detail";
+  | "secondary-detail"
+  | "discipline-card"
+  | "project-card"
+  | "project-banner"
+  | "gallery-plate";
 
 export interface ImageDimensions {
   width: number;
@@ -35,7 +39,7 @@ export interface CropRecommendation {
 export interface ImageManifestEntry {
   id: string;
   originalFilename: string;
-  sourceOrigin: "screens" | "generated";
+  sourceOrigin: "screens" | "generated" | "wikimedia" | "nasa";
   src: string;
   realm: RealmId;
   usage: ImageUsage;
@@ -59,4 +63,19 @@ export interface RejectedScreenAsset {
   aspectRatio: number;
   reason: string;
   decision: "rejected";
+  replacedBy?: string;
+}
+
+export interface CuratedMediaAsset {
+  id: string;
+  src: string;
+  alt: string;
+  title: string;
+  subtitle: string;
+  dimensions: ImageDimensions;
+  aspectRatio: number;
+  sourceOrigin: "screens" | "wikimedia" | "nasa";
+  license: string;
+  objectPosition: string;
+  usage: ImageUsage;
 }
