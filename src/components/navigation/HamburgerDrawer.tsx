@@ -59,7 +59,7 @@ export function HamburgerDrawer({
       <div
         id="menu-overlay"
         onClick={onClose}
-        className={`fixed inset-0 z-40 bg-black/65 transition-opacity duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:duration-0 ${
+        className={`fixed inset-0 z-[60] bg-black/65 transition-opacity duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:duration-0 ${
           open ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
         }`}
       />
@@ -70,7 +70,7 @@ export function HamburgerDrawer({
         role="dialog"
         aria-modal="true"
         aria-label="Realms Navigation Drawer"
-        className={`fixed top-0 left-0 z-50 flex h-dvh w-full max-w-full flex-col justify-between overflow-x-hidden overflow-y-auto bg-[#1A1A1A] px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] text-[#efeeed] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform motion-reduce:duration-0 sm:px-12 sm:py-8 md:max-w-[580px] md:rounded-tr-lg md:rounded-br-lg ${
+        className={`fixed top-0 left-0 z-[61] flex h-dvh w-full max-w-full flex-col justify-between overflow-x-hidden overflow-y-auto bg-[#1A1A1A] px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] text-[#efeeed] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform motion-reduce:duration-0 sm:px-12 sm:py-8 md:max-w-[580px] md:rounded-tr-lg md:rounded-br-lg ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >

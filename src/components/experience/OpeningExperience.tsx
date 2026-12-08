@@ -244,13 +244,13 @@ export function OpeningExperience() {
           );
         })}
 
-        {/* Per-realm calibrated readability scrim + soft vignette */}
+        {/* Per-realm calibrated readability scrim + deep obsidian edge vignette */}
         <div
           className={`relative z-[2] h-full w-full transition-opacity duration-300 ${getOverlayGradient(
             currentAsset.overlayStrength
           )}`}
         />
-        <div className="absolute inset-0 z-[3] bg-[radial-gradient(circle_at_center,rgba(12,16,20,0.18)_0%,rgba(12,16,20,0.62)_100%)]" />
+        <div className="absolute inset-0 z-[3] bg-[radial-gradient(ellipse_60%_56%_at_50%_50%,rgba(12,16,20,0.34)_0%,rgba(12,16,20,0.78)_72%,rgba(12,16,20,0.95)_100%)]" />
       </div>
 
       <AtmosphericParticles color={currentSlide.accentColor} />

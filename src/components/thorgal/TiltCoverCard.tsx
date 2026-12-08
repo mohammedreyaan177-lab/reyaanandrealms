@@ -163,7 +163,7 @@ export function TiltCoverCard({
             />
           )
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/25 transition-opacity duration-300" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/92 via-black/62 to-black/36 transition-opacity duration-300" />
 
         <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-6">
           {badge && (
@@ -171,17 +171,17 @@ export function TiltCoverCard({
               {badge}
             </span>
           )}
-          <p className="font-display text-2xl font-bold text-[#efeeed]">
+          <p className="font-display text-2xl font-bold text-[#efeeed] drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
             {title}
           </p>
-          <p className="mt-1.5 font-sans text-xs tracking-wide text-[#efeeed]/80">
+          <p className="mt-1.5 font-sans text-xs font-medium tracking-wide text-[#efeeed]/90 drop-shadow-[0_1px_6px_rgba(0,0,0,0.85)]">
             {subtitle}
           </p>
         </div>
 
-        <div className="relative z-10 flex w-full translate-y-full items-center justify-center pb-7 transition-transform duration-300 group-hover:translate-y-0 group-focus-visible:translate-y-0 [@media(hover:none)]:translate-y-0">
-          <span className="inline-flex items-center gap-2.5 border-b border-[#efeeed]/30 pb-1.5 font-display text-xs font-bold tracking-[0.16em] text-[#efeeed] uppercase">
-            <DiamondMark className="h-2.5 w-2 text-[#b8a88a]" />
+        <div className="relative z-10 flex w-full translate-y-full items-center justify-center px-7 pb-7 text-center transition-transform duration-300 group-hover:translate-y-0 group-focus-visible:translate-y-0 [@media(hover:none)]:translate-y-0">
+          <span className="inline-flex max-w-full items-center gap-2 border-b border-[#efeeed]/30 pb-1.5 font-display text-[11px] font-bold tracking-[0.12em] text-[#efeeed] uppercase sm:gap-2.5 sm:text-xs sm:tracking-[0.16em]">
+            <DiamondMark className="h-2.5 w-2 shrink-0 text-[#b8a88a]" />
             <span>{ctaLabel}</span>
           </span>
         </div>

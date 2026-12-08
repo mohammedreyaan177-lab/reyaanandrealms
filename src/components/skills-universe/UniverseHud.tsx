@@ -164,12 +164,12 @@ export function UniverseHud({
       {/* Unified Non-Overlapping Top Bar (Status/Return + Controls) */}
       <div className="pointer-events-none absolute inset-x-2.5 top-2.5 z-30 flex flex-wrap items-center justify-between gap-1.5 sm:inset-x-4 sm:top-4 sm:gap-2">
         <div className="pointer-events-auto flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2">
-          <div className="inline-flex min-w-0 items-center gap-1.5 rounded-sm border border-[#D6BD8A]/30 bg-[#151B20]/88 px-2 py-1 font-mono text-[9.5px] tracking-[0.1em] text-[#E8D7AF] uppercase backdrop-blur-sm sm:gap-2 sm:px-3 sm:py-1.5 sm:text-[11px] sm:tracking-[0.16em]">
+          <div className="inline-flex min-w-0 items-center gap-1.5 rounded-sm border border-[#D6BD8A]/30 bg-[#151B20]/88 px-2 py-1 font-mono text-[9.5px] tracking-[0.06em] text-[#E8D7AF] uppercase backdrop-blur-sm sm:gap-2 sm:px-3 sm:py-1.5 sm:text-[11px] sm:tracking-[0.16em]">
             <DiamondMark className="h-2 w-2 shrink-0 text-[#D6BD8A] sm:h-2.5" />
-            <span className="truncate sm:hidden">
+            <span className="truncate whitespace-nowrap sm:hidden">
               {activeCluster
                 ? activeCluster.category
-                : `${layout.clusters.length} Clusters · ${layout.allSatellites.length}`}
+                : `${layout.clusters.length} / ${layout.allSatellites.length} Nodes`}
             </span>
             <span className="hidden sm:inline">
               {activeCluster

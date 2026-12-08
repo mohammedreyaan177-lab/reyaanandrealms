@@ -39,7 +39,7 @@ export function OriginDisciplinesGrid() {
         <div
           role="tablist"
           aria-label="Filter disciplines"
-          className="inline-flex max-w-full overflow-x-auto border-b border-[#22201d]/15 [scrollbar-width:none]"
+          className="flex w-full flex-wrap items-center gap-x-1 gap-y-0.5 border-b border-[#22201d]/15 sm:inline-flex sm:w-auto sm:flex-nowrap"
         >
           {DISCIPLINE_TABS.map((t) => {
             const active = tab === t.id;
@@ -50,13 +50,13 @@ export function OriginDisciplinesGrid() {
                 aria-selected={active}
                 type="button"
                 onClick={() => setTab(t.id)}
-                className={`inline-flex min-h-[44px] shrink-0 cursor-pointer items-center border-b-2 px-3.5 py-2 text-xs font-bold tracking-[0.12em] whitespace-nowrap uppercase transition-colors sm:px-4 sm:tracking-[0.14em] ${
+                className={`inline-flex min-h-[44px] shrink-0 cursor-pointer items-center border-b-2 px-2.5 py-2 text-[11px] font-bold tracking-[0.08em] whitespace-nowrap uppercase transition-colors sm:px-4 sm:text-xs sm:tracking-[0.14em] ${
                   active
                     ? "border-[#22201d] text-[#22201d]"
                     : "border-transparent text-[#8c8b89] hover:text-[#22201d]"
                 }`}
               >
-                <DiamondMark className="mr-2 h-2 w-2 shrink-0" />
+                <DiamondMark className="mr-1.5 h-2 w-2 shrink-0 sm:mr-2" />
                 <span>{t.label}</span>
               </button>
             );

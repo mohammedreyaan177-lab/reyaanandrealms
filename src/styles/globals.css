@@ -47,6 +47,7 @@
 /* Responsive object-position driven by image-manifest.ts */
 .realm-bg-image {
   object-position: var(--obj-pos-mobile, center center);
+  filter: brightness(0.86) contrast(1.1);
 }
 
 @media (min-width: 768px) {

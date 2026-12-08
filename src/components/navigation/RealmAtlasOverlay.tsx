@@ -40,7 +40,7 @@ export function RealmAtlasOverlay({
       role="dialog"
       aria-modal="true"
       aria-label="Six Realms Atlas Navigation"
-      className="fixed inset-0 z-50 flex flex-col bg-[#0C1014]/95 backdrop-blur-md"
+      className="fixed inset-0 z-[61] flex flex-col bg-[#0C1014]/95 backdrop-blur-md"
     >
       <div className="mx-auto flex w-full max-w-7xl items-center justify-between border-b border-white/10 px-4 py-4 sm:px-6 sm:py-5">
         <div className="flex items-center gap-3">

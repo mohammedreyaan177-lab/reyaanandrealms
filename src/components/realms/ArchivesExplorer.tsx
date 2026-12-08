@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { PROJECTS } from "@/data/projects";
-import { PROJECT_MEDIA_ASSETS } from "@/data/image-manifest";
 import type { ProjectItem } from "@/types/realm";
 import { DiamondMark } from "@/components/ui/Ornaments";
 import { TiltCoverCard } from "@/components/thorgal/TiltCoverCard";
@@ -11,6 +10,7 @@ import {
   PreviewSheetModal,
   type ModalOriginRect,
 } from "@/components/thorgal/PreviewSheetModal";
+import { ProjectCoverArt } from "@/components/thorgal/ProjectCoverArt";
 
 const CATEGORIES: { id: "all" | ProjectItem["category"]; label: string }[] = [
   { id: "all", label: "All Works" },
@@ -41,7 +41,7 @@ export function ArchivesExplorer() {
       <div
         role="tablist"
         aria-label="Filter archived projects"
-        className="inline-flex w-full items-center overflow-x-auto border-b border-[#22201d]/15 [scrollbar-width:none]"
+        className="flex w-full flex-wrap items-center gap-x-1 gap-y-0.5 border-b border-[#22201d]/15 sm:gap-x-2"
       >
         {CATEGORIES.map((cat) => {
           const active = filter === cat.id;
@@ -57,21 +57,21 @@ export function ArchivesExplorer() {
               aria-selected={active}
               type="button"
               onClick={() => setFilter(cat.id)}
-              className={`group inline-flex min-h-[44px] shrink-0 cursor-pointer items-center border-b-2 px-3.5 py-3 text-xs font-bold whitespace-nowrap transition-colors sm:px-4 sm:text-sm ${
+              className={`group inline-flex min-h-[44px] shrink-0 cursor-pointer items-center border-b-2 px-2.5 py-2 text-xs font-bold whitespace-nowrap transition-colors sm:px-4 sm:py-3 sm:text-sm ${
                 active
                   ? "border-[#22201d] text-[#22201d]"
                   : "border-transparent text-[#8c8b89] hover:text-[#22201d]"
               }`}
             >
               <DiamondMark
-                className={`mr-2.5 h-2.5 w-2 transition-colors ${
+                className={`mr-1.5 h-2.5 w-2 shrink-0 transition-colors sm:mr-2.5 ${
                   active
                     ? "text-[#22201d]"
                     : "text-[#b6b6b6] group-hover:text-[#22201d]"
                 }`}
               />
               <span>{cat.label}</span>
-              <span className="ml-1.5 font-mono text-xs opacity-60">
+              <span className="ml-1 font-mono text-xs opacity-60 sm:ml-1.5">
                 ({count})
               </span>
             </button>
@@ -79,34 +79,35 @@ export function ArchivesExplorer() {
         })}
       </div>
 
-      {/* 3D Tilt Project Cover Grid with curated high-res project visuals */}
+      {/* 3D Tilt Project Cover Grid using bespoke uniform ProjectCoverArt */}
       <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-        {visibleProjects.map((project) => {
-          const media = PROJECT_MEDIA_ASSETS[project.id].card;
-          return (
-            <div key={project.id} className="mx-auto flex w-full max-w-[320px] flex-col items-center sm:max-w-none">
-              <TiltCoverCard
-                variant="album"
-                badge={project.index}
-                title={project.title}
-                subtitle={project.kind}
-                isOpened={selectedState?.project.id === project.id}
-                imageSrc={media.src}
-                imageAlt={media.alt}
-                imagePosition={media.objectPosition}
-                ctaLabel="Open Chapter"
-                onInspectRect={(rect) =>
-                  setSelectedState({
-                    project,
-                    originRect: {
-                      left: rect.left,
-                      top: rect.top,
-                      width: rect.width,
-                      height: rect.height,
-                    },
-                  })
-                }
-              />
+        {visibleProjects.map((project) => (
+          <div
+            key={project.id}
+            className="mx-auto flex w-full max-w-[320px] flex-col items-center sm:max-w-none"
+          >
+            <TiltCoverCard
+              variant="album"
+              badge={project.index}
+              title={project.title}
+              subtitle={project.kind}
+              isOpened={selectedState?.project.id === project.id}
+              customArtwork={
+                <ProjectCoverArt projectId={project.id} variant="card" />
+              }
+              ctaLabel="Open Chapter"
+              onInspectRect={(rect) =>
+                setSelectedState({
+                  project,
+                  originRect: {
+                    left: rect.left,
+                    top: rect.top,
+                    width: rect.width,
+                    height: rect.height,
+                  },
+                })
+              }
+            />
             {project.liveUrl && (
               <a
                 href={project.liveUrl}
@@ -119,9 +120,8 @@ export function ArchivesExplorer() {
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
             )}
-            </div>
-          );
-        })}
+          </div>
+        ))}
       </div>
 
       <PreviewSheetModal

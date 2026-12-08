@@ -20,13 +20,13 @@ export function getResponsiveImageStyle(entry: ImageManifestEntry): CSSPropertie
 export function getOverlayGradient(strength: ImageManifestEntry["overlayStrength"]): string {
   switch (strength) {
     case "light":
-      return "bg-gradient-to-r from-[#0C1014]/75 via-[#0C1014]/35 to-transparent";
+      return "bg-gradient-to-r from-[#0C1014]/78 via-[#0C1014]/40 to-transparent";
     case "directional-left":
-      return "bg-gradient-to-r from-[#0C1014]/88 via-[#0C1014]/52 to-[#0C1014]/15";
+      return "bg-gradient-to-r from-[#0C1014]/90 via-[#0C1014]/56 to-[#0C1014]/22";
     case "directional-bottom":
-      return "bg-gradient-to-t from-[#0C1014]/92 via-[#0C1014]/45 to-[#0C1014]/25";
+      return "bg-gradient-to-t from-[#0C1014]/94 via-[#0C1014]/58 to-[#0C1014]/42";
     case "medium":
     default:
-      return "bg-gradient-to-b from-[#0C1014]/65 via-[#0C1014]/45 to-[#0C1014]/85";
+      return "bg-gradient-to-b from-[#0C1014]/70 via-[#0C1014]/50 to-[#0C1014]/88";
   }
 }

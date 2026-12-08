@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 
 interface TextRevealProps {
   text: string;
@@ -13,6 +14,8 @@ interface TextRevealProps {
 
 /**
  * Masked word-by-word reveal adapted from thorgal.com's TextReveal.astro.
+ * Observes the outer non-translated container and includes a viewport fallback
+ * so rapid/programmatic scrolls never leave headings clipped invisible.
  */
 export function TextReveal({
   text,
@@ -22,6 +25,34 @@ export function TextReveal({
   mode = "inView",
 }: TextRevealProps) {
   const prefersReduced = useReducedMotion();
+  const containerRef = useRef<HTMLHeadingElement & HTMLParagraphElement & HTMLSpanElement>(null);
+  const inView = useInView(containerRef, { once: true, amount: "some" });
+  const [revealed, setRevealed] = useState(mode === "mount");
+
+  useEffect(() => {
+    if (mode === "mount" || inView) {
+      setRevealed(true);
+      return;
+    }
+
+    const checkPosition = () => {
+      const el = containerRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      if (rect.top <= window.innerHeight * 0.98 && rect.bottom >= 0) {
+        setRevealed(true);
+      }
+    };
+
+    checkPosition();
+    window.addEventListener("scroll", checkPosition, { passive: true });
+    window.addEventListener("resize", checkPosition, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", checkPosition);
+      window.removeEventListener("resize", checkPosition);
+    };
+  }, [inView, mode]);
+
   const words = text.split(" ");
 
   if (prefersReduced) {
@@ -29,7 +60,7 @@ export function TextReveal({
   }
 
   return (
-    <Tag className={className}>
+    <Tag ref={containerRef} className={className}>
       {words.map((word, index) => (
         <span
           key={`${word}-${index}`}
@@ -37,13 +68,11 @@ export function TextReveal({
         >
           <motion.span
             initial={{ y: "105%", opacity: 0.2 }}
-            animate={mode === "mount" ? { y: "0%", opacity: 1 } : undefined}
-            whileInView={mode === "inView" ? { y: "0%", opacity: 1 } : undefined}
-            viewport={mode === "inView" ? { once: true, amount: 0.05 } : undefined}
+            animate={revealed ? { y: "0%", opacity: 1 } : { y: "105%", opacity: 0.2 }}
             transition={{
               duration: 0.42,
               ease: [0.22, 1, 0.36, 1],
-              delay: delay + index * 0.02,
+              delay: revealed ? delay + index * 0.02 : 0,
             }}
             className="inline-block"
           >

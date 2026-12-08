@@ -8,14 +8,17 @@ import type { ProjectItem } from "@/types/realm";
 export function ProjectCoverArt({
   projectId,
   variant = "card",
+  idSuffix = "",
 }: {
   projectId: ProjectItem["id"];
   variant?: "card" | "banner";
+  idSuffix?: string;
 }) {
   const isBanner = variant === "banner";
   const viewBox = isBanner ? "0 0 900 320" : "0 0 400 590";
   const cx = isBanner ? 450 : 200;
   const cy = isBanner ? 160 : 190;
+  const patternId = `grid-${projectId}-${variant}${idSuffix ? `-${idSuffix}` : ""}`;
 
   return (
     <div
@@ -33,7 +36,7 @@ export function ProjectCoverArt({
       >
         <defs>
           <pattern
-            id={`grid-${projectId}-${variant}`}
+            id={patternId}
             width="32"
             height="32"
             patternUnits="userSpaceOnUse"
@@ -51,7 +54,7 @@ export function ProjectCoverArt({
         <rect
           width={isBanner ? 900 : 400}
           height={isBanner ? 320 : 590}
-          fill={`url(#grid-${projectId}-${variant})`}
+          fill={`url(#${patternId})`}
         />
 
         {/* Shared Inner Blueprint Frame */}

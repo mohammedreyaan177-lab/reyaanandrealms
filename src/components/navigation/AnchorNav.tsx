@@ -78,7 +78,8 @@ export function AnchorNav({
     >
       {items.map((item, idx) => {
         const isActive = idx === activeIndex;
-        const isVisible = isActive || hoveredIndex === idx;
+        const isVisible =
+          (isActive && !(adaptiveContrast && overLight)) || hoveredIndex === idx;
         const chars = Array.from(item.label);
 
         const pillStyle = isActive
@@ -117,7 +118,11 @@ export function AnchorNav({
 
             <span
               aria-hidden={!isVisible}
-              className="inline-flex overflow-y-clip font-display text-xs font-bold tracking-[0.16em] uppercase"
+              className={`inline-flex overflow-y-clip rounded-xs font-display text-xs font-bold tracking-[0.16em] uppercase transition-colors ${
+                isVisible && overLight
+                  ? "bg-[#efeeed]/95 px-2 py-0.5 shadow-xs backdrop-blur-xs"
+                  : ""
+              }`}
             >
               {chars.map((char, cIdx) => (
                 <span

@@ -3,14 +3,13 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { X, ArrowUpRight, Code2 } from "lucide-react";
 import type { ProjectItem } from "@/types/realm";
 import { PROFILE } from "@/data/profile";
-import { PROJECT_MEDIA_ASSETS } from "@/data/image-manifest";
 import { DiamondMark } from "@/components/ui/Ornaments";
 import { ThorgalBadge } from "@/components/ui/ThorgalBadge";
+import { ProjectCoverArt } from "@/components/thorgal/ProjectCoverArt";
 
 export interface ModalOriginRect {
   left: number;
@@ -165,18 +164,7 @@ export function PreviewSheetModal({
                 className="pointer-events-none absolute inset-0 overflow-hidden rounded-lg border border-[#C99D5A]/45 bg-[#1B242C] shadow-[0_28px_80px_rgba(0,0,0,0.8)]"
               >
                 <div className="absolute inset-0">
-                  <Image
-                    src={PROJECT_MEDIA_ASSETS[project.id].banner.src}
-                    alt={PROJECT_MEDIA_ASSETS[project.id].banner.alt}
-                    fill
-                    loading="eager"
-                    quality={88}
-                    sizes="(max-width: 896px) 100vw, 896px"
-                    style={{
-                      objectPosition: PROJECT_MEDIA_ASSETS[project.id].banner.objectPosition,
-                    }}
-                    className="object-cover"
-                  />
+                  <ProjectCoverArt projectId={project.id} variant="banner" idSuffix="flip" />
                 </div>
                 <div className="absolute inset-0 bg-gradient-to-t from-[#080C10]/95 via-[#080C10]/45 to-[#080C10]/25" />
                 <div className="relative z-10 flex h-full flex-col items-center justify-between p-8 text-center text-[#efeeed]">
@@ -208,18 +196,7 @@ export function PreviewSheetModal({
             >
         <div className="relative flex min-h-[196px] w-full flex-col justify-between overflow-hidden bg-[#0D1318] p-4 sm:min-h-[256px] sm:p-6">
           <div className="pointer-events-none absolute inset-0 z-0">
-            <Image
-              src={PROJECT_MEDIA_ASSETS[project.id].banner.src}
-              alt={PROJECT_MEDIA_ASSETS[project.id].banner.alt}
-              fill
-              loading="eager"
-              quality={90}
-              sizes="(max-width: 896px) 100vw, 896px"
-              style={{
-                objectPosition: PROJECT_MEDIA_ASSETS[project.id].banner.objectPosition,
-              }}
-              className="object-cover"
-            />
+            <ProjectCoverArt projectId={project.id} variant="banner" idSuffix="front" />
           </div>
           <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-[#0C1014]/95 via-[#0C1014]/45 to-transparent" />
 

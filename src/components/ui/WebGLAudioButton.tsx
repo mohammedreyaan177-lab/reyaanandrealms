@@ -10,7 +10,7 @@ export function WebGLAudioButton() {
   const { enabled, toggle } = useAmbientAudio();
 
   return (
-    <div className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-[max(0.75rem,env(safe-area-inset-left))] z-50 sm:bottom-5 sm:left-5">
+    <div className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-[max(0.75rem,env(safe-area-inset-left))] z-30 sm:bottom-5 sm:left-5">
       <button
         type="button"
         onClick={toggle}

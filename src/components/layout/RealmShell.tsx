@@ -242,8 +242,9 @@ export function RealmShell({ realm, children }: RealmShellProps) {
               asset.overlayStrength
             )}`}
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0C1014]/84 via-[#0C1014]/42 to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#0C1014]/60 via-transparent to-[#0C1014]/75" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0C1014]/86 via-[#0C1014]/48 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#0C1014]/64 via-transparent to-[#0C1014]/78" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_72%_64%_at_62%_50%,transparent_18%,rgba(12,16,20,0.76)_100%)]" />
         </div>
 
         <AtmosphericParticles color={realm.accentColor} active={isHeroVisible} />
