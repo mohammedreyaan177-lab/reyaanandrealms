@@ -4,19 +4,28 @@ import { SKILL_GROUPS } from "@/data/skills";
 import { buildRealmMetadata } from "@/lib/seo";
 import { RealmBreadcrumbSchema } from "@/components/seo/JsonLd";
 import { RealmShell } from "@/components/layout/RealmShell";
-import { CreativeGallery } from "@/components/realms/CreativeGallery";
+import { CreativePracticeSection } from "@/components/realms/CreativePracticeSection";
 import { SwordSectionDivider } from "@/components/thorgal/SwordSectionDivider";
 import { ThorgalBadge } from "@/components/ui/ThorgalBadge";
 import { TextReveal } from "@/components/animations/TextReveal";
 
 export const metadata = buildRealmMetadata({
-  title: "Creative Wilds — Graphic Design, Writing & Music",
+  title: "Creative Wilds — Design, 50+ Scripts, 50+ Poetry & 25+ Music",
   description:
-    "100+ graphic design products, 10+ portfolio websites, writing, script writing & music by Mohammed Reyaan on reyaan.me.",
+    "100+ graphic design products, 50+ scripts, 50+ poems, and 25+ original musical compositions played by ear by Mohammed Reyaan on reyaan.me.",
   path: "/realms/creative",
   ogKey: "creative",
-  imageAlt: "Creative Wilds — Nordic fjord sanctuary representing visual design and creative work",
-  keywords: ["Graphic Design", "Portfolio Design", "Canva", "CapCut", "Adobe Express", "Script Writing"],
+  imageAlt: "Creative Wilds — Visual design, 50+ scripts, 50+ poetry, and 25+ original compositions",
+  keywords: [
+    "Graphic Design",
+    "Script Writing",
+    "Poetry",
+    "Music Composition",
+    "Playing by Ear",
+    "Canva",
+    "CapCut",
+    "Adobe Express",
+  ],
 });
 
 const CREATIVE_ICONS = [Sparkles, Eye, Compass];
@@ -42,16 +51,17 @@ export default function CreativeRealmPage() {
               className="font-display text-3xl leading-[1.15] font-bold tracking-tight text-[#22201d] sm:text-4xl"
             />
             <p className="text-sm leading-relaxed text-[#474747]">
-              Graphic design, posters, pamphlets, promotional compositions, writing, script writing, and music — running in parallel with software engineering.
+              Over 100 graphic design works alongside 50+ scripts, 50+ poems, and 25+ original musical compositions played by ear — running in parallel with software engineering.
             </p>
             <div className="flex flex-wrap gap-2">
               {[
                 "Canva",
                 "CapCut",
                 "Adobe Express",
-                "Writing",
-                "Script Writing",
-                "Music",
+                "50+ Scripts",
+                "50+ Poetry",
+                "25+ Music",
+                "Playing by Ear",
               ].map((tool) => (
                 <span
                   key={tool}
@@ -92,7 +102,7 @@ export default function CreativeRealmPage() {
           </div>
         </section>
 
-        <CreativeGallery />
+        <CreativePracticeSection />
       </div>
     </RealmShell>
   );

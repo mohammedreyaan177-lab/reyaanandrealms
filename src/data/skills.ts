@@ -61,7 +61,7 @@ export const DISCIPLINES: DisciplineItem[] = [
       "Creative experimentation",
     ],
     summary:
-      "Exploring narrative worlds, script writing, music composition, and experimental interactive web interfaces.",
+      "50+ scripts, 50+ poetry pieces, and 25+ original compositions played by ear alongside experimental creative software.",
   },
 ];
 
@@ -310,10 +310,10 @@ export const SKILL_GROUPS: SkillGroup[] = [
         level: "10+ Shipped",
       },
       {
-        name: "Writing, Scripts & Music",
+        name: "Scripts, Poetry & Music by Ear",
         detail:
-          "Storytelling, script writing, and musical experimentation running alongside software engineering.",
-        level: "Creative",
+          "50+ scripts, 50+ poems and lyrical works, and 25+ original musical compositions — paired with playing melodies and harmonies directly by ear.",
+        level: "50+ / 25+ Works",
       },
     ],
   },

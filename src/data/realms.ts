@@ -63,7 +63,7 @@ export const REALMS: RealmDefinition[] = [
     accentColor: "#6EA89A",
     atmosphereNote: "Nordic Fjord Sanctuary",
     summary:
-      "Over 100 posters, pamphlets, promotional graphics, and bespoke portfolio designs crafted alongside writing, script writing, and music.",
+      "Over 100 graphic designs, 50+ scripts, 50+ poems, and 25+ original music compositions played by ear — crafted alongside software engineering.",
     manifestKey: "creative",
   },
   {
