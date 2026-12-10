@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 
 export const SITE_URL = "https://reyaan.me";
-export const SITE_NAME = "Mohammed Reyaan — REYAAN";
+export const SITE_NAME = "Reyaan · Mohammed Reyaan N";
 
 export interface PageSeoInput {
-  title: string;
+  title: string | { absolute: string };
   description: string;
   path: string;
   ogKey?: string;
@@ -17,19 +17,29 @@ export function buildRealmMetadata({
   description,
   path,
   ogKey = "opening",
-  imageAlt = "REYAAN — The Six Realms portfolio by Mohammed Reyaan",
+  imageAlt = "Reyaan (Mohammed Reyaan N) — REYAAN: The Six Realms portfolio",
   keywords = [],
 }: PageSeoInput): Metadata {
   const canonicalUrl = path === "/" ? SITE_URL : `${SITE_URL}${path}`;
   const ogImageUrl = `${SITE_URL}/og?realm=${encodeURIComponent(ogKey)}`;
-  const socialTitle = title.includes("REYAAN") ? title : `${title} | REYAAN`;
+  const rawTitle = typeof title === "string" ? title : title.absolute;
+  const socialTitle =
+    typeof title !== "string" || rawTitle.toLowerCase().includes("reyaan")
+      ? rawTitle
+      : `${rawTitle} | ${SITE_NAME}`;
 
   return {
     title,
     description,
     keywords: [
-      "Mohammed Reyaan",
+      "Reyaan",
       "REYAAN",
+      "Mohammed Reyaan",
+      "Mohammed Reyaan N",
+      "Reyaan N",
+      "Reyaan portfolio",
+      "Mohammed Reyaan portfolio",
+      "Mohammed Reyaan N portfolio",
       "reyaan.me",
       "Automation Engineer",
       "Backend Developer",

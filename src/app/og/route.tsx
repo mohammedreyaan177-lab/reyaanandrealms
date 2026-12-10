@@ -8,7 +8,7 @@ export async function GET(request: NextRequest) {
   const key = (searchParams.get("realm") || "opening") as string;
   const realm = REALM_MAP[key as SixRealmSlug];
 
-  const badge = realm ? `REALM ${realm.number} · ${realm.domain}` : "MOHAMMED REYAAN · PORTFOLIO";
+  const badge = realm ? `REALM ${realm.number} · ${realm.domain}` : "REYAAN · MOHAMMED REYAAN N";
   const title = realm ? realm.title : "REYAAN — THE SIX REALMS";
   const subtitle = realm
     ? realm.summary
@@ -104,7 +104,7 @@ export async function GET(request: NextRequest) {
             letterSpacing: "0.1em",
           }}
         >
-          <span>MOHAMMED REYAAN · AUTOMATION · BACKEND · DESIGN</span>
+          <span>MOHAMMED REYAAN N (REYAAN) · AUTOMATION · BACKEND · DESIGN</span>
           <span style={{ color: "#B8A88A" }}>github.com/mohammedreyaan177-lab</span>
         </div>
       </div>

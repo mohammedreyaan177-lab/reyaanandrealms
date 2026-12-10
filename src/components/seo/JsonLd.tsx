@@ -4,7 +4,8 @@ import { SITE_URL } from "@/lib/seo";
 import type { RealmDefinition } from "@/types/realm";
 
 /**
- * Site-wide Person + WebSite JSON-LD graph anchored on https://reyaan.me.
+ * Site-wide Person + WebSite + ProfilePage JSON-LD graph anchored on https://reyaan.me.
+ * Links all canonical identity forms ("Reyaan", "Mohammed Reyaan", "Mohammed Reyaan N").
  */
 export function GlobalPersonSchema() {
   const schema = {
@@ -13,9 +14,13 @@ export function GlobalPersonSchema() {
       {
         "@type": "Person",
         "@id": `${SITE_URL}/#person`,
-        name: PROFILE.name,
-        alternateName: PROFILE.brand,
+        name: PROFILE.fullName,
+        alternateName: PROFILE.alternateNames,
+        givenName: "Mohammed",
+        additionalName: "Reyaan",
+        familyName: "N",
         url: SITE_URL,
+        mainEntityOfPage: { "@id": `${SITE_URL}/#profilepage` },
         email: `mailto:${PROFILE.email}`,
         jobTitle: "Automation Engineer, Backend Developer & Graphic Designer",
         description: PROFILE.tagline,
@@ -33,6 +38,10 @@ export function GlobalPersonSchema() {
           "AWS",
           "AI Applications",
           "Graphic Design",
+          "Script Writing",
+          "Poetry",
+          "Music Composition",
+          "Playing Music by Ear",
         ],
       },
       {
@@ -40,9 +49,25 @@ export function GlobalPersonSchema() {
         "@id": `${SITE_URL}/#website`,
         url: SITE_URL,
         name: "REYAAN — The Six Realms",
+        alternateName: [
+          "Reyaan",
+          "Mohammed Reyaan",
+          "Mohammed Reyaan N",
+          "reyaan.me",
+        ],
         description: PROFILE.tagline,
         inLanguage: "en-US",
+        author: { "@id": `${SITE_URL}/#person` },
+        creator: { "@id": `${SITE_URL}/#person` },
         publisher: { "@id": `${SITE_URL}/#person` },
+      },
+      {
+        "@type": "ProfilePage",
+        "@id": `${SITE_URL}/#profilepage`,
+        url: SITE_URL,
+        name: "Reyaan (Mohammed Reyaan N) — Official Portfolio",
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        mainEntity: { "@id": `${SITE_URL}/#person` },
       },
     ],
   };
@@ -66,7 +91,7 @@ export function RealmBreadcrumbSchema({ realm }: { realm: RealmDefinition }) {
       {
         "@type": "ListItem",
         position: 1,
-        name: "REYAAN — The Six Realms",
+        name: "Reyaan (Mohammed Reyaan N) — The Six Realms",
         item: SITE_URL,
       },
       {
@@ -93,7 +118,7 @@ export function ArchivesProjectsSchema() {
   const schema = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: "Mohammed Reyaan Software & AI Projects",
+    name: "Reyaan (Mohammed Reyaan N) — Software & AI Projects",
     url: `${SITE_URL}/realms/archives`,
     itemListElement: PROJECTS.map((project, index) => ({
       "@type": "ListItem",
@@ -106,6 +131,7 @@ export function ArchivesProjectsSchema() {
         description: project.description,
         url: project.liveUrl || `${SITE_URL}/realms/archives`,
         author: { "@id": `${SITE_URL}/#person` },
+        creator: { "@id": `${SITE_URL}/#person` },
       },
     })),
   };

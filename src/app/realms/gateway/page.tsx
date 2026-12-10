@@ -10,13 +10,13 @@ import { TextReveal } from "@/components/animations/TextReveal";
 import { SwordSectionDivider } from "@/components/thorgal/SwordSectionDivider";
 
 export const metadata = buildRealmMetadata({
-  title: "The Gateway — Contact Mohammed Reyaan",
+  title: "The Gateway — Contact",
   description:
-    "Start a project or automation collaboration with Mohammed Reyaan (reyaan.me). Replies within 24 hours via email, GitHub, LinkedIn, or direct dispatch.",
+    "Contact Reyaan (Mohammed Reyaan / Mohammed Reyaan N) on reyaan.me for backend systems, automation workflows, or creative collaborations within 24 hours.",
   path: "/realms/gateway",
   ogKey: "gateway",
-  imageAlt: "The Gateway — Monumental cliffside stone arch overlooking a Nordic fjord",
-  keywords: ["Contact Mohammed Reyaan", "Hire Backend Developer", "Automation Consultant"],
+  imageAlt: "The Gateway — Contact Reyaan (Mohammed Reyaan N)",
+  keywords: ["Contact Reyaan", "Contact Mohammed Reyaan", "Contact Mohammed Reyaan N", "Hire Backend Developer", "Automation Consultant"],
 });
 
 export default function GatewayRealmPage() {

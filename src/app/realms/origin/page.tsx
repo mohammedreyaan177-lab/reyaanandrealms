@@ -12,13 +12,13 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
 export const metadata = buildRealmMetadata({
-  title: "The Origin — About Mohammed Reyaan",
+  title: "The Origin — About & Disciplines",
   description:
-    "About Mohammed Reyaan (B.E. CSE): Automation Engineer, Backend Developer & Graphic Designer behind 10+ portfolios, 25+ pipelines & 100+ design works.",
+    "About Reyaan (Mohammed Reyaan / Mohammed Reyaan N), B.E. CSE student building backend APIs, 25+ automation pipelines, 10+ portfolios & 100+ design works.",
   path: "/realms/origin",
   ogKey: "origin",
-  imageAlt: "The Origin — Ancient mountain sanctuary representing Mohammed Reyaan's engineering philosophy",
-  keywords: ["About Mohammed Reyaan", "Computer Science", "Engineering Philosophy"],
+  imageAlt: "The Origin — Engineering craft and disciplines by Reyaan (Mohammed Reyaan N)",
+  keywords: ["About Reyaan", "About Mohammed Reyaan", "About Mohammed Reyaan N", "Computer Science", "Engineering Philosophy"],
 });
 
 export default function OriginRealmPage() {

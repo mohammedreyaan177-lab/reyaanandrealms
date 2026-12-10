@@ -8,12 +8,12 @@ import { RealmShell } from "@/components/layout/RealmShell";
 import { ArchivesExplorer } from "@/components/realms/ArchivesExplorer";
 
 export const metadata = buildRealmMetadata({
-  title: "The Archives — AI, Automation & Software Projects",
+  title: "The Archives — Software & AI Projects",
   description:
-    "Explore selected works by Mohammed Reyaan on reyaan.me: Communa, Mo-Kong, TheAiEcosystem, ColdGit V1, VoiceQL & TheDqShowcase.",
+    "Selected software & AI projects by Reyaan (Mohammed Reyaan N) on reyaan.me: Communa, Mo-Kong, TheAiEcosystem, ColdGit V1, VoiceQL & TheDqShowcase.",
   path: "/realms/archives",
   ogKey: "archives",
-  imageAlt: "The Archives — Colossal stone library housing software and AI projects",
+  imageAlt: "The Archives — Selected software and AI projects by Reyaan (Mohammed Reyaan N)",
   keywords: [
     "Communa",
     "Mo-Kong",

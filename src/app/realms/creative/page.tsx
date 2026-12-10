@@ -10,12 +10,12 @@ import { ThorgalBadge } from "@/components/ui/ThorgalBadge";
 import { TextReveal } from "@/components/animations/TextReveal";
 
 export const metadata = buildRealmMetadata({
-  title: "Creative Wilds — Design, 50+ Scripts, 50+ Poetry & 25+ Music",
+  title: "Creative Wilds — Design, Scripts & Music",
   description:
-    "100+ graphic design products, 50+ scripts, 50+ poems, and 25+ original musical compositions played by ear by Mohammed Reyaan on reyaan.me.",
+    "100+ graphic designs, 50+ scripts, 50+ poems & 25+ original musical compositions played by ear by Reyaan (Mohammed Reyaan N) on reyaan.me.",
   path: "/realms/creative",
   ogKey: "creative",
-  imageAlt: "Creative Wilds — Visual design, 50+ scripts, 50+ poetry, and 25+ original compositions",
+  imageAlt: "Creative Wilds — Graphic design, 50+ scripts, 50+ poetry, and 25+ music by Reyaan (Mohammed Reyaan N)",
   keywords: [
     "Graphic Design",
     "Script Writing",

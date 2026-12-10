@@ -1,6 +1,8 @@
 export const PROFILE = {
   brand: "REYAAN",
   name: "Mohammed Reyaan",
+  fullName: "Mohammed Reyaan N",
+  alternateNames: ["Reyaan", "REYAAN", "Mohammed Reyaan", "Mohammed Reyaan N", "Reyaan N"],
   roles: ["Automation Engineer", "Backend Developer", "Graphic Designer"],
   roleHeadline: "Automation Engineer · Backend Developer · Graphic Designer",
   mantra: "BUILD. AUTOMATE. DESIGN. CREATE.",

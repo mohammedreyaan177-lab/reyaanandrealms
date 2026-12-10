@@ -50,14 +50,18 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Mohammed Reyaan — Automation, Backend & Creative Portfolio",
-    template: "%s | Mohammed Reyaan (REYAAN)",
+    default: "Reyaan (Mohammed Reyaan N) — Automation, Backend & Creative Portfolio",
+    template: "%s | Reyaan · Mohammed Reyaan N",
   },
   description:
-    "Portfolio of Mohammed Reyaan (reyaan.me): Automation Engineer, Backend Developer & Graphic Designer building Express.js APIs, n8n pipelines & AI tools.",
-  authors: [{ name: "Mohammed Reyaan", url: SITE_URL }],
-  creator: "Mohammed Reyaan",
-  publisher: "Mohammed Reyaan",
+    "Official portfolio of Reyaan (Mohammed Reyaan / Mohammed Reyaan N) on reyaan.me: Automation Engineer, Backend Developer & Graphic Designer building Express.js APIs, n8n pipelines, AI tools & creative works.",
+  authors: [
+    { name: "Mohammed Reyaan N", url: SITE_URL },
+    { name: "Mohammed Reyaan", url: SITE_URL },
+    { name: "Reyaan", url: SITE_URL },
+  ],
+  creator: "Mohammed Reyaan N",
+  publisher: "Mohammed Reyaan N",
   robots: {
     index: true,
     follow: true,

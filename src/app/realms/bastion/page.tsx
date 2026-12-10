@@ -11,12 +11,12 @@ import { TechConstellation } from "@/components/thorgal/TechConstellation";
 import { DiamondMark } from "@/components/ui/Ornaments";
 
 export const metadata = buildRealmMetadata({
-  title: "The Bastion — Backend Architecture & Tech Stack",
+  title: "The Bastion — Backend & Data Systems",
   description:
-    "Explore Mohammed Reyaan's backend stack: Express.js, Django, REST APIs, PostgreSQL, MySQL, Firestore, Supabase, AWS & Docker on reyaan.me.",
+    "Backend architecture by Reyaan (Mohammed Reyaan N): Express.js, Django, REST APIs, PostgreSQL, MySQL, Firestore, Supabase, AWS & Docker on reyaan.me.",
   path: "/realms/bastion",
   ogKey: "bastion",
-  imageAlt: "The Bastion — Dark basalt stronghold for backend architecture and persistence",
+  imageAlt: "The Bastion — Backend architecture and systems stack by Reyaan (Mohammed Reyaan N)",
   keywords: ["Express.js", "Django", "PostgreSQL", "Supabase", "REST APIs", "Docker", "AWS"],
 });
 

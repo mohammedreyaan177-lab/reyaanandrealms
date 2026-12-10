@@ -422,16 +422,17 @@ export function OpeningExperience() {
 
       {/* Crawlable semantic directory links for search engines */}
       <nav aria-label="Six Realms directory" className="sr-only">
+        <p>Reyaan · Mohammed Reyaan · Mohammed Reyaan N — Official Portfolio</p>
         {REALMS.map((realm) => (
           <Link key={realm.id} href={realm.href}>
             {realm.number} — {realm.title}: {realm.domain}
           </Link>
         ))}
         <a href={PROFILE.github} rel="me noopener noreferrer">
-          Mohammed Reyaan GitHub
+          Mohammed Reyaan N (Reyaan) GitHub
         </a>
         <a href={PROFILE.linkedin} rel="me noopener noreferrer">
-          Mohammed Reyaan LinkedIn
+          Mohammed Reyaan N (Reyaan) LinkedIn
         </a>
       </nav>
     </div>

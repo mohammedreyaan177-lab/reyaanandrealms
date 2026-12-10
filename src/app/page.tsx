@@ -2,12 +2,14 @@ import { OpeningExperience } from "@/components/experience/OpeningExperience";
 import { buildRealmMetadata } from "@/lib/seo";
 
 export const metadata = buildRealmMetadata({
-  title: "REYAAN — Six Realms of Code, Automation & Design",
+  title: {
+    absolute: "Reyaan (Mohammed Reyaan N) — Automation, Backend & Creative Portfolio",
+  },
   description:
-    "Explore the portfolio of Mohammed Reyaan (reyaan.me): backend architecture, 25+ n8n automation pipelines, AI tools, and 100+ graphic design works.",
+    "Official portfolio of Reyaan (Mohammed Reyaan N) on reyaan.me — backend systems, 25+ n8n automation pipelines, AI projects, 50+ scripts, poetry & music.",
   path: "/",
   ogKey: "opening",
-  imageAlt: "REYAAN — The Six Realms threshold overlooking Nordic mountains",
+  imageAlt: "Reyaan (Mohammed Reyaan N) — REYAAN: The Six Realms portfolio",
   keywords: ["Portfolio", "The Six Realms", "Software Engineering"],
 });
 

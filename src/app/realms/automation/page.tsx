@@ -11,12 +11,12 @@ import { WorkflowPipelineSvg } from "@/components/thorgal/WorkflowPipelineSvg";
 import { DiamondMark } from "@/components/ui/Ornaments";
 
 export const metadata = buildRealmMetadata({
-  title: "Automation Sanctuary — n8n & Workflow Engineering",
+  title: "Automation Sanctuary — n8n & Workflows",
   description:
-    "25+ workflow automation pipelines by Mohammed Reyaan built with n8n, Selenium, Beautiful Soup, Python, and Google Apps Script on reyaan.me.",
+    "25+ workflow automation pipelines by Reyaan (Mohammed Reyaan N) built with n8n, Selenium, Beautiful Soup, Python & Google Apps Script on reyaan.me.",
   path: "/realms/automation",
   ogKey: "automation",
-  imageAlt: "Automation Sanctuary — Mechanical clockwork chamber for automated workflows",
+  imageAlt: "Automation Sanctuary — Workflow engineering and scripting by Reyaan (Mohammed Reyaan N)",
   keywords: ["n8n", "Selenium", "Beautiful Soup", "Google Apps Script", "Workflow Automation"],
 });
 
