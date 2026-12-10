@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { DeveloperCreditLink } from "@/components/layout/DeveloperCreditLink";
 
 export default function ErrorBoundary({
   error,
@@ -35,6 +36,10 @@ export default function ErrorBoundary({
           Return Home
         </Link>
       </div>
+
+      <footer className="mt-10 border-t border-white/10 pt-5">
+        <DeveloperCreditLink />
+      </footer>
     </div>
   );
 }

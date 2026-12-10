@@ -25,6 +25,7 @@ import {
   SpearDivider,
 } from "@/components/ui/Ornaments";
 import { useBrushTransition } from "@/components/animations/BrushTransitionProvider";
+import { DeveloperCreditLink } from "@/components/layout/DeveloperCreditLink";
 
 interface RealmShellProps {
   realm: RealmDefinition;
@@ -491,6 +492,9 @@ export function RealmShell({ realm, children }: RealmShellProps) {
               LinkedIn
             </a>
           </div>
+          <p className="mt-1">
+            <DeveloperCreditLink />
+          </p>
         </div>
       </footer>
     </div>

@@ -15,7 +15,7 @@ export const PROFILE = {
   availability: "Open to backend, automation & creative collaborations",
   email: "mohammedreyaan177@gmail.com",
   github: "https://github.com/mohammedreyaan177-lab",
-  linkedin: "https://www.linkedin.com/in/mohammed-reyaan-3a58aa375",
+  linkedin: "https://www.linkedin.com/in/mohammed-reyaan-3a58aa375/",
   bio: [
     "I'm Mohammed Reyaan, a second-year B.E. Computer Science & Engineering student who works across automation, backend development, graphic design, writing and music.",
     "I enjoy building practical software — backend systems, APIs and automation workflows — while exploring creative technology in parallel. That means AI-based applications, graphic design, writing, script writing and music all get to share one headspace.",

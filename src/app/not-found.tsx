@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { REALMS } from "@/data/realms";
 import { DiamondMark, ReyaanCrest } from "@/components/ui/Ornaments";
+import { DeveloperCreditLink } from "@/components/layout/DeveloperCreditLink";
 
 export default function NotFound() {
   return (
@@ -48,6 +49,10 @@ export default function NotFound() {
           </Link>
         ))}
       </nav>
+
+      <footer className="mt-10 border-t border-[#22201d]/15 pt-6">
+        <DeveloperCreditLink tone="light" />
+      </footer>
     </div>
   );
 }

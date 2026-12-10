@@ -24,6 +24,7 @@ import { AnchorNav } from "@/components/navigation/AnchorNav";
 import { ScrollToExplore } from "@/components/animations/ScrollToExplore";
 import { ThorgalBadge } from "@/components/ui/ThorgalBadge";
 import { ThorgalButton } from "@/components/ui/ThorgalButton";
+import { DeveloperCreditLink } from "@/components/layout/DeveloperCreditLink";
 
 interface DoorSlide {
   index: number;
@@ -304,7 +305,7 @@ export function OpeningExperience() {
                     },
                   }
             }
-            className="absolute inset-x-0 top-[calc(4.25rem+env(safe-area-inset-top))] bottom-28 mx-auto flex max-w-4xl flex-col items-center justify-center gap-y-4 px-5 sm:top-0 sm:bottom-0 sm:gap-y-9 sm:px-6 [@media(max-height:540px)]:top-14 [@media(max-height:540px)]:bottom-14 [@media(max-height:540px)]:gap-y-2.5"
+            className="absolute inset-x-0 top-[calc(4.25rem+env(safe-area-inset-top))] bottom-36 mx-auto flex max-w-4xl flex-col items-center justify-center gap-y-4 px-5 sm:top-0 sm:bottom-28 sm:gap-y-9 sm:px-6 lg:bottom-0 [@media(max-height:540px)]:top-14 [@media(max-height:540px)]:bottom-14 [@media(max-height:540px)]:gap-y-2.5"
           >
             <ThorgalBadge>{currentSlide.badge}</ThorgalBadge>
 
@@ -399,8 +400,8 @@ export function OpeningExperience() {
         </button>
       </div>
 
-      {/* Bottom-center ScrollToExplore (positioned cleanly above corner controls on narrow mobile) */}
-      <div className="fixed bottom-[max(4.15rem,calc(env(safe-area-inset-bottom)+3.75rem))] left-1/2 z-20 -translate-x-1/2 sm:bottom-0 [@media(max-height:520px)]:hidden">
+      {/* Bottom-center ScrollToExplore (positioned cleanly above corner controls & footer credit on mobile/tablet) */}
+      <div className="fixed bottom-[max(5.5rem,calc(env(safe-area-inset-bottom)+5.1rem))] left-1/2 z-20 -translate-x-1/2 sm:bottom-8 lg:bottom-0 [@media(max-height:520px)]:hidden">
         <ScrollToExplore
           label={
             activeDoor === totalDoors - 1
@@ -410,6 +411,14 @@ export function OpeningExperience() {
           onClick={() => goToDoor(activeDoor + 1)}
         />
       </div>
+
+      {/* Persistent Footer Credit across Threshold doors */}
+      <footer
+        aria-label="Developer attribution"
+        className="fixed inset-x-4 bottom-[max(3.65rem,calc(env(safe-area-inset-bottom)+3.35rem))] z-30 flex justify-center sm:inset-x-auto sm:bottom-1.5 sm:left-1/2 sm:-translate-x-1/2 lg:right-5 lg:bottom-4 lg:left-auto lg:translate-x-0 max-lg:[@media(max-height:520px)]:hidden"
+      >
+        <DeveloperCreditLink compact />
+      </footer>
 
       {/* Crawlable semantic directory links for search engines */}
       <nav aria-label="Six Realms directory" className="sr-only">
